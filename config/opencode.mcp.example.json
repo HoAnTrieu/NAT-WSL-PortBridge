@@ -1,0 +1,18 @@
+{
+  "_comment": "Merge object này vào opencode.json và thay C:\\Path\\To\\PortBridge.exe bằng đường dẫn thực tế. UI Cài đặt & MCP có thể sinh snippet phù hợp. Khởi động lại OpenCode sau khi thêm.",
+  "mcp": {
+    "servers": {
+      "portbridge": {
+        "type": "local",
+        "command": [
+          "C:\\Path\\To\\PortBridge.exe",
+          "--mcp"
+        ],
+        "environment": {
+          "MYCOBOT_PF_URL": "http://127.0.0.1:17654"
+        },
+        "enabled": true
+      }
+    }
+  }
+}

@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortBridge — User guide</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f8fc; --card: #ffffff; --text: #0f1a2e; --muted: #5b6b85;
+    --line: #dfe6f1; --accent: #4f5fe8; --accent2: #0d9488; --code: #eef2ff;
+    --warn: #9a6700; --danger: #b42318; --ok: #047857;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #070b14; --card: #111a2b; --text: #eef3ff; --muted: #9aa9c0;
+      --line: #223048; --accent: #8b9aff; --accent2: #2dd4bf; --code: #0b1526;
+      --warn: #fbbf24; --danger: #fb7185; --ok: #34d399;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.65 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 22px 70px; }
+  .hero {
+    border: 1px solid var(--line); background: var(--card);
+    border-radius: 20px; padding: 30px 32px; margin-bottom: 24px;
+    box-shadow: 0 24px 50px -34px rgba(20, 40, 80, .45);
+  }
+  .kicker { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { margin: 8px 0 6px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.045em; line-height: 1.1; }
+  h2 { margin: 36px 0 12px; font-size: 22px; letter-spacing: -.03em; }
+  h3 { margin: 22px 0 8px; font-size: 16px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--muted); font-size: 15px; max-width: 65ch; }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .badge { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 11px; color: var(--muted); }
+  a.badge { color: var(--accent); text-decoration: none; }
+  a.badge:hover { text-decoration: underline; }
+  .card { border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 20px 22px; margin: 14px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .wrap { padding: 20px 14px 50px; } .hero { padding: 24px 20px; } }
+  .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  code, .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--code); border-radius: 5px; padding: 1px 5px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; display: block; margin: 12px 0 6px; }
+  .caption { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .danger { color: var(--danger); }
+  .callout { border-left: 3px solid var(--accent); background: var(--code); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0; font-size: 13.5px; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.danger { border-left-color: var(--danger); }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .footer { border-top: 1px solid var(--line); margin-top: 42px; padding-top: 16px; color: var(--muted); font-size: 12px; }
+  a { color: var(--accent); }
+  @media print {
+    body { background: #fff; color: #000; }
+    .card, .hero { box-shadow: none; break-inside: avoid; }
+    .toc, .footer a { display: none; }
+    a { color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="hero">
+    <div class="kicker">PortBridge · Windows ↔ WSL ↔ LAN</div>
+    <h1>User guide</h1>
+    <p class="lead">One <strong>PortBridge.exe</strong> file to open ports, grant firewall access and manage connections between Windows, WSL2 and LAN devices. This guide is for end users; technical details live in <code>docs\</code>.</p>
+    <div class="badges">
+      <span class="badge">EXE build 1.0.0</span>
+      <span class="badge">No Node/Bun needed</span>
+      <span class="badge">UAC / Admin</span>
+      <span class="badge">VI / EN UI</span>
+      <span class="badge">MCP 28 tools</span>
+      <a class="badge" href="HUONG-DAN-SU-DUNG.html">Tiếng Việt</a>
+    </div>
+    <ul class="toc">
+      <li><a href="#quick">1. Quick start</a></li>
+      <li><a href="#ui">2. UI pages</a></li>
+      <li><a href="#scenarios">3. Common scenarios</a></li>
+      <li><a href="#small">4. Small screens / zoom</a></li>
+      <li><a href="#mcp">5. MCP for agents</a></li>
+      <li><a href="#security">6. Security</a></li>
+      <li><a href="#trouble">7. Troubleshooting</a></li>
+      <li><a href="#files">8. Files &amp; data</a></li>
+    </ul>
+  </section>
+
+  <h2 id="quick">1. Quick start</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>First run</h3>
+      <ol>
+        <li>Open the extracted folder, run <code>install-new-pc.bat</code> (environment check + install) or run <code>PortBridge.exe</code> directly.</li>
+        <li>Windows asks for <strong>UAC</strong> → click <strong>Yes</strong>. The app needs Admin for <code>netsh portproxy</code> and firewall.</li>
+        <li>The BAT asks whether to enable autostart; choose <strong>N</strong> if you only want to start it when needed.</li>
+        <li>The UI opens in an Edge/Chrome app window (no address bar) or the default browser.</li>
+      </ol>
+      <pre><code>install-new-pc.bat                 # check + install, asks about autostart
+install-new-pc.bat --check-only    # check only
+install-new-pc.bat --no-autostart  # do not run in the background at sign-in
+PortBridge.exe --stop              # stop the real daemon
+PortBridge.exe --uninstall         # uninstall (add --purge to delete data)</code></pre>
+    </div>
+    <div class="card">
+      <h3>Quick check</h3>
+      <ul>
+        <li>Top right: green <strong>Admin</strong> pill.</li>
+        <li><strong>Overview</strong> page: WSL, IP, number of forwards.</li>
+        <li>Create a forward → status <span class="ok">Active</span>.</li>
+        <li>Click <strong>Check</strong> on the forward to probe the port.</li>
+      </ul>
+      <div class="callout">If the pill says <strong>Not Admin</strong>, click the yellow <strong>Relaunch as Admin</strong> banner.</div>
+    </div>
+  </div>
+
+  <h2 id="ui">2. UI pages</h2>
+  <img src="docs/screenshots/overview.png" alt="PortBridge overview">
+  <div class="caption">Overview: status, recent forwards, WSL, devices and logs.</div>
+
+  <table>
+    <tr><th>Page</th><th>Use it for</th></tr>
+    <tr><td><strong>Overview</strong></td><td>Quick view of forwards, WSL, firewall, Pi; sync/scan.</td></tr>
+    <tr><td><strong>Port forwarding</strong></td><td>Create/edit/delete TCP/UDP forwards; import existing portproxy.</td></tr>
+    <tr><td><strong>Firewall</strong></td><td>App inbound rules; profiles, RemoteAddress, orphan rules.</td></tr>
+    <tr><td><strong>Discovery</strong></td><td>Scan WSL services, scan the LAN, view Windows listeners, WSL → Windows.</td></tr>
+    <tr><td><strong>Recipes</strong></td><td>Quick presets; generate ROS 2/MyCobot config.</td></tr>
+    <tr><td><strong>Logs</strong></td><td>Logs, netsh/firewall/WSL errors.</td></tr>
+    <tr><td><strong>Information</strong></td><td>Feature explanations, limits, security, documentation.</td></tr>
+    <tr><td><strong>Settings &amp; MCP</strong></td><td>Automation, autostart, MCP snippet, paths.</td></tr>
+  </table>
+
+  <img src="docs/screenshots/ports.png" alt="Port forwarding">
+  <div class="caption">Port forwarding: each row has status, enable/disable, check, edit and delete.</div>
+
+  <h2 id="scenarios">3. Common scenarios</h2>
+
+  <div class="card">
+    <h3>3.1. Phone/Pi opens a WSL web dev server</h3>
+    <ol>
+      <li><strong>Port forwarding → Open port</strong>.</li>
+      <li>TCP, listen <code>3000</code>, target <code>3000</code>, type <strong>WSL</strong>, enable Firewall.</li>
+      <li>Click <strong>Create forward</strong>. The phone opens <code>http://IP-LAN-Windows:3000</code>.</li>
+    </ol>
+    <p>If the app in WSL binds only <code>127.0.0.1</code>, change it to <code>0.0.0.0</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.2. SSH into WSL</h3>
+    <p>Create TCP <code>2222 → 22</code> (WSL), firewall enabled. From another machine: <code>ssh -p 2222 user@IP-Windows</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.3. WSL calls a service on Windows</h3>
+    <ol>
+      <li><strong>Discovery → WSL &amp; services</strong>, look at <strong>Windows host</strong> (for example <code>172.23.112.1</code>).</li>
+      <li>In WSL: <code>curl http://172.23.112.1:8000</code>.</li>
+      <li>If blocked: create a firewall rule on port <code>8000</code>, select all 3 profiles, source <strong>WSL subnet only</strong>.</li>
+    </ol>
+    <div class="callout warn">The Windows service must listen on <code>0.0.0.0</code> or the WSL adapter IP, not only localhost.</div>
+  </div>
+
+  <div class="card">
+    <h3>3.4. Raspberry Pi / MyCobot</h3>
+    <ol>
+      <li><strong>Discovery → Scan LAN</strong>, select the LAN/hotspot network card.</li>
+      <li>Find the device with ports 22/9000/9090 → <strong>Set as Pi</strong>.</li>
+      <li>Create a forward of type <strong>Static IP</strong> if you want access through Windows, for example TCP <code>9000 → IP-Pi:9000</code>.</li>
+    </ol>
+    <p>A 2GB Pi should only run nodes/rosbridge headless; PortBridge runs on Windows.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.5. ROS 2 / rosbridge</h3>
+    <p>Windows 10 WSL2 uses NAT: DDS multicast does not cross the LAN. Prefer:</p>
+    <ul>
+      <li><strong>rosbridge TCP 9090</strong> on the Pi, clients connect to <code>ws://IP-Pi:9090</code>.</li>
+      <li><strong>Tailscale/ZeroTier</strong> if you need bidirectional ROS 2.</li>
+      <li>Try Fast DDS Discovery Server + unicast peers; see <code>docs\ROS2-WSL-PI-en.md</code>.</li>
+    </ul>
+    <p>Use <strong>Recipes</strong> to generate config files and test Pi:9090.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.6. Old portproxy rule</h3>
+    <p>On the Port forwarding page, section <strong>Portproxy outside the app</strong> → <strong>Import into app</strong> to manage it. The app does not delete external rules automatically.</p>
+  </div>
+
+  <h2 id="small">4. Small screens / zoom</h2>
+  <div class="callout warn"><strong>Closing the UI window does not stop the daemon.</strong> Port forwarding, UDP relay and WSL sync keep running in the background (~40–60 MB RAM). To stop it for real: the power button in the sidebar, <strong>Settings → Danger zone → Stop application</strong>, <code>stop.cmd</code> or <code>PortBridge.exe --stop</code>. If autostart is enabled, the app starts again at the next Windows sign-in; turn it off in Settings if you do not want that.</div>
+  <p>The top-right corner has a <strong>− 100% + Fit</strong> group:</p>
+  <ul>
+    <li><strong>− / +</strong>: decrease/increase by 10% (Ctrl − / Ctrl +).</li>
+    <li><strong>100%</strong>: reset to default (Ctrl 0).</li>
+    <li><strong>Fit</strong>: scale to the screen width; useful for 1366×768, 1024×600 or small windows.</li>
+  </ul>
+  <p>The zoom level is saved per browser. The interface is responsive too: the sidebar collapses below 960px; tables and forms switch to one column on phones.</p>
+  <img src="docs/screenshots/info.png" alt="Information page">
+  <div class="caption">The Information page collects feature explanations, limits and security notes.</div>
+
+  <h2 id="mcp">5. MCP for agents</h2>
+  <p>The EXE build has a built-in 28-tool MCP server. In <strong>Settings &amp; MCP → Add to OpenCode</strong>, the app adds this automatically:</p>
+  <pre><code>"portbridge": {
+  "type": "local",
+  "command": ["C:\\Users\\HAT\\AppData\\Local\\PortBridge\\PortBridge.exe", "--mcp"],
+  "environment": { "MYCOBOT_PF_URL": "http://127.0.0.1:17654" },
+  "enabled": true
+}</code></pre>
+  <p>Then restart OpenCode. Agents can call <code>portbridge_status</code>, <code>scan_environment</code>, <code>create_port_forward</code>, <code>open_firewall_port</code>, <code>scan_lan</code>, <code>wsl_services</code>, <code>get_logs</code>... See <code>docs\MCP-TOOLS-en.md</code>.</p>
+  <div class="callout">Delete tools require <code>confirm:true</code>; use <code>dryRun</code> first. Agents should not expose management ports to the Internet on their own.</div>
+
+  <h2 id="security">6. Security</h2>
+  <ul>
+    <li>Only open ports you actually need; prefer binding <code>127.0.0.1</code> for local-only use.</li>
+    <li>Use firewall rules limited by <strong>RemoteAddress</strong> (WSL/Tailscale subnet).</li>
+    <li>Do not expose passwordless SSH/Redis/DB to public networks.</li>
+    <li>The app does not open router/NAT; for Internet access use Tailscale or an authenticated reverse proxy.</li>
+    <li>Only manage rules with the <code>PortBridge - </code> prefix; check orphan rules before deleting.</li>
+  </ul>
+
+  <h2 id="trouble">7. Troubleshooting</h2>
+  <table>
+    <tr><th>Symptom</th><th>Fix</th></tr>
+    <tr><td>Forward “Needs Admin”</td><td>Relaunch the app with UAC; check the Admin pill.</td></tr>
+    <tr><td>“Waiting for WSL”</td><td>Start the distro, click Sync; enable Auto-start WSL if desired.</td></tr>
+    <tr><td>LAN cannot connect</td><td>Check the firewall profile; make the WSL service bind <code>0.0.0.0</code>; try the Check button.</td></tr>
+    <tr><td>UDP port reports in use</td><td>Change the listen port; UDP relay only runs while the app is open.</td></tr>
+    <tr><td>netsh IP Helper error</td><td><code>Set-Service iphlpsvc -StartupType Automatic; Start-Service iphlpsvc</code>.</td></tr>
+    <tr><td>UI too large/small</td><td>Use <strong>Fit</strong> or −/+ in the top-right corner.</td></tr>
+    <tr><td>SmartScreen blocks the EXE</td><td>More info → Run anyway (the EXE is unsigned).</td></tr>
+    <tr><td>MCP does not see tools</td><td>Restart OpenCode; check the <code>PortBridge.exe --mcp</code> command.</td></tr>
+  </table>
+
+  <h2 id="files">8. Files &amp; data</h2>
+  <table>
+    <tr><th>Item</th><th>Path</th></tr>
+    <tr><td>EXE</td><td><code>PortBridge.exe</code> (in the extracted folder)</td></tr>
+    <tr><td>Installed copy</td><td><code>%LOCALAPPDATA%\PortBridge\PortBridge.exe</code></td></tr>
+    <tr><td>Config/token/log</td><td><code>%LOCALAPPDATA%\PortBridge\</code></td></tr>
+    <tr><td>UI</td><td><code>http://127.0.0.1:17654/</code></td></tr>
+    <tr><td>Documentation</td><td><code>README.en.md</code>, <code>docs\EXE-en.md</code>, <code>docs\MCP-TOOLS-en.md</code>, <code>docs\ROS2-WSL-PI-en.md</code></td></tr>
+  </table>
+  <p>Uninstall: <code>PortBridge.exe --uninstall</code> (keeps data) or add <code>--purge</code>. If you previously added MCP, remove the <code>mcp.servers.portbridge</code> key from <code>opencode.json</code>.</p>
+
+  <div class="footer">
+    PortBridge 1.0.0 · Documentation shipped with the EXE · Updated 2026-12-06. See also <code>README.en.md</code> and <code>docs\</code>.
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# PortBridge — Windows ↔ WSL ↔ LAN
+
+Language: [English](llms.en.txt) · [Tiếng Việt](llms.txt)
+
+> Local app for managing port forwarding (TCP/UDP), firewall and WSL/LAN discovery on Windows 10/11. Build a self-contained PortBridge.exe with the UI + daemon + MCP server. It is not a dedicated ROS 2 app; ROS 2/MyCobot is only one integration recipe.
+
+## Quick facts
+
+- EXE: build with Bun using `bun scripts/build-exe.cjs`; run → UAC → UI http://127.0.0.1:17654/
+- New machine: `install-new-pc.bat` (check + install); check only: `--check-only`
+- Install shortcuts/autostart: `PortBridge.exe --install`
+- Stop/uninstall: `--stop`, `--uninstall [--purge]`
+- MCP: `PortBridge.exe --mcp` (stdio, key `portbridge`, 28 tools)
+- Embedded UI; data: %LOCALAPPDATA%\PortBridge\ (config.json, token, app.log, ros2\)
+- TCP: netsh interface portproxy; UDP: relay in the daemon
+- Firewall: prefix `PortBridge - `, supports profile + RemoteAddress
+- Autostart: Task Scheduler `PortBridge`, hidden console, highest privileges
+- Build: Bun `bun scripts/build-exe.cjs`
+
+## Docs
+
+- [README.en.md](README.en.md): installation, features, scenarios, troubleshooting
+- [HUONG-DAN-SU-DUNG.en.html](HUONG-DAN-SU-DUNG.en.html): illustrated user guide
+- [docs/EXE-en.md](docs/EXE-en.md): EXE, UAC, install/uninstall, MCP
+- [docs/HUONG-DAN-en.md](docs/HUONG-DAN-en.md): UI guide and workflows
+- [docs/MCP-TOOLS-en.md](docs/MCP-TOOLS-en.md): schema/args for 28 tools, workflows
+- [docs/ROS2-WSL-PI-en.md](docs/ROS2-WSL-PI-en.md): WSL2 NAT, DDS, rosbridge, MyCobot
+- [docs/KIEN-TRUC-en.md](docs/KIEN-TRUC-en.md): architecture, API, data, packaging
+- [AGENTS.en.md](AGENTS.en.md): rules for agents
+
+## API highlights
+
+GET /api/state, GET /api/events, POST /api/scan, POST /api/sync, POST/PATCH/DELETE /api/forwards, POST /api/firewall, GET /api/wsl/services, POST /api/scan/lan, POST /api/ros2/generate, GET /api/logs, GET /api/integration.
+
+## MCP quick config (OpenCode)
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "portbridge": {
+        "type": "local",
+        "command": ["C:\\Path\\To\\PortBridge.exe", "--mcp"],
+        "environment": { "MYCOBOT_PF_URL": "http://127.0.0.1:17654" },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+If you have not run `--install`, use the current EXE path (for example `...\portforward-APP\PortBridge.exe`).
+
+## Safety
+
+- The EXE needs UAC to change netsh/firewall; use `--dry-run --no-elevate` for a demo.
+- Delete tools require `confirm:true`; prefer a dry-run first.
+- Do not expose management ports to the Internet; use Tailscale/reverse proxy.
+- WSL2 on Windows 10 uses NAT: DDS multicast does not cross the LAN; prefer rosbridge/Tailscale.

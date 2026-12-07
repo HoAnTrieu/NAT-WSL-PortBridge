@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="pf-token" content="__PF_TOKEN__" />
+  <meta name="theme-color" content="#060910" />
+  <title data-i18n="app.title">PortBridge — Windows ↔ WSL ↔ LAN</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-arrows" viewBox="0 0 24 24"><path d="M4 8h13M14 5l3 3-3 3M20 16H7M10 13l-3 3 3 3"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.5-7 9-4-1.5-7-4.6-7-9V6l7-3z"/><path d="M9.5 12l1.8 1.8 3.6-3.8"/></symbol>
+      <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/><path d="M12 3v9l6 4"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4.5 13H11l-1 9 8.5-11H12l1-9z"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 6.3M20 5v6h-6"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.5 6.5a8 8 0 1011 0"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8.2 8.2 0 1020 14.5z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3z"/><path d="M12 9v5M12 18h0"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a15 15 0 0119 0M5.5 12.5a10 10 0 0113 0M8.5 16a5.5 5.5 0 017 0"/><circle cx="12" cy="19" r="1"/></symbol>
+      <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h0M7 16.5h0"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 4 14 2.5-7h5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+      <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 01-12 0V9zM12 18v3"/></symbol>
+      <symbol id="i-network" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-2h14v2"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+      <symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M8 12h0M16 12h0M9 16h6M2 12v4M22 12v4"/></symbol>
+      <symbol id="i-broadcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.9 4.9a10 10 0 000 14.2M19.1 4.9a10 10 0 010 14.2"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><path d="M11 11l9 9M17 17l2-2M14 14l2-2"/></symbol>
+      <symbol id="i-bug" viewBox="0 0 24 24"><rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 8V6a3 3 0 016 0v2M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 19l3-2M20 19l-3-2M12 12v5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h0"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 118 0c-.9 1-1.5 2-1.5 3.5h-5c0-1.5-.6-2.5-1.5-3.5z"/></symbol>
+      <symbol id="i-youtube" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="M11 9l5 3-5 3V9z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11M10 4l4 4-4 4M21 16H10M14 12l-4 4 4 4"/></svg>
+        </div>
+        <div>
+          <div class="brand-name" data-i18n="brand.name">PortBridge</div>
+          <div class="brand-sub" data-i18n="brand.sub">Windows ↔ WSL ↔ LAN</div>
+        </div>
+      </div>
+
+      <div class="nav-label" data-i18n="nav.workspace">Không gian làm việc</div>
+      <nav class="nav">
+        <button class="nav-btn active" data-nav="overview"><svg class="icon"><use href="#i-grid"/></svg><span data-i18n="nav.overview">Tổng quan</span></button>
+        <button class="nav-btn" data-nav="ports"><svg class="icon"><use href="#i-arrows"/></svg><span data-i18n="nav.ports">Chuyển tiếp cổng</span><span class="nav-badge" id="nav-count-ports">0</span></button>
+        <button class="nav-btn" data-nav="firewall"><svg class="icon"><use href="#i-shield"/></svg><span data-i18n="nav.firewall">Tường lửa</span><span class="nav-badge" id="nav-count-fw">0</span></button>
+        <button class="nav-btn" data-nav="discovery"><svg class="icon"><use href="#i-radar"/></svg><span data-i18n="nav.discovery">Khám phá</span></button>
+        <button class="nav-btn" data-nav="integrations"><svg class="icon"><use href="#i-bolt"/></svg><span data-i18n="nav.integrations">Công thức</span></button>
+      </nav>
+
+      <div class="nav-label" data-i18n="nav.system">Hệ thống</div>
+      <nav class="nav">
+        <button class="nav-btn" data-nav="logs"><svg class="icon"><use href="#i-terminal"/></svg><span data-i18n="nav.logs">Nhật ký</span></button>
+        <button class="nav-btn" data-nav="info"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="nav.info">Thông tin</span></button>
+        <button class="nav-btn" data-nav="settings"><svg class="icon"><use href="#i-sliders"/></svg><span data-i18n="nav.settings">Cài đặt & MCP</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="health-card">
+          <div class="health-row"><span class="pill ok" style="height:22px"><span class="dot"></span><span id="side-sync">Đang đồng bộ</span></span></div>
+          <div class="health-row"><svg class="icon" style="width:14px;height:14px"><use href="#i-cpu"/></svg><span id="side-runtime">—</span></div>
+          <div class="health-row"><svg class="icon" style="width:14px;height:14px"><use href="#i-lock"/></svg><span id="side-admin">—</span></div>
+          <div class="health-row"><svg class="icon" style="width:14px;height:14px"><use href="#i-folder"/></svg><span class="mono" id="side-data" style="font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</span></div>
+        </div>
+        <div class="sidebar-tools">
+          <button class="btn btn-sm" data-action="toggle-theme" data-i18n-title="sidebar.toggleThemeTitle" title="Đổi giao diện sáng/tối"><svg class="icon"><use href="#i-moon" id="theme-icon-use"/></svg><span id="theme-label">Tối</span></button>
+          <button class="btn btn-sm" data-action="open-settings" data-i18n-title="sidebar.openSettingsTitle" title="Cài đặt"><svg class="icon"><use href="#i-sliders"/></svg></button>
+          <button class="btn btn-sm" data-action="stop-daemon" data-i18n-title="sidebar.stopDaemonTitle" title="Dừng daemon (thoát hẳn)"><svg class="icon"><use href="#i-power"/></svg></button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-icon btn-ghost hamburger" data-action="toggle-nav" data-i18n-aria-label="topbar.openMenu" aria-label="Mở menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+          <div>
+            <div class="eyebrow" id="page-eyebrow">Bảng điều khiển</div>
+            <h1 id="page-title">Tổng quan</h1>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="pill live" id="live-pill"><span class="dot"></span><span id="live-text">Đang kết nối</span></span>
+          <span class="pill" id="admin-pill"><span class="dot"></span>Admin</span>
+          <div class="zoom-group" role="group" data-i18n-aria-label="topbar.zoomGroup" aria-label="Thu phóng giao diện">
+            <button class="zoom-btn" data-action="zoom-out" data-i18n-title="topbar.zoomOutTitle" title="Thu nhỏ (Ctrl -)">−</button>
+            <button class="zoom-btn zoom-value" id="zoom-value" data-action="zoom-reset" data-i18n-title="topbar.zoomResetTitle" title="Về 100%">100%</button>
+            <button class="zoom-btn" data-action="zoom-in" data-i18n-title="topbar.zoomInTitle" title="Phóng to (Ctrl +)">+</button>
+            <button class="zoom-btn" data-action="zoom-fit" data-i18n-title="topbar.zoomFitTitle" title="Fit theo màn hình"><svg class="icon"><use href="#i-fit"/></svg></button>
+          </div>
+          <button class="btn btn-icon" data-action="refresh" data-i18n-title="topbar.refreshTitle" title="Quét lại toàn bộ"><svg class="icon"><use href="#i-refresh"/></svg></button>
+          <button class="btn btn-primary" data-action="add-forward"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="topbar.openPort">Mở cổng</span></button>
+        </div>
+      </header>
+
+      <div id="admin-banner"></div>
+
+      <!-- ================= OVERVIEW ================= -->
+      <section class="view" id="view-overview">
+        <div class="hero">
+          <div class="hero-content">
+            <span class="hero-kicker"><svg class="icon" style="width:12px;height:12px"><use href="#i-broadcast"/></svg><span data-i18n="overview.kicker">WINDOWS ↔ WSL ↔ LAN</span></span>
+            <h2 data-i18n-html="overview.heroTitle">Một cầu nối.<br /><span>Mọi cổng.</span></h2>
+            <p data-i18n="overview.heroText">Mở dịch vụ trong WSL ra LAN, cấp quyền firewall và giữ port forward luôn đúng IP — tự động, kể cả khi WSL đổi IP sau mỗi lần khởi động.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" data-action="add-forward"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="overview.openNewPort">Mở cổng mới</span></button>
+              <button class="btn" data-action="sync"><svg class="icon"><use href="#i-refresh"/></svg><span data-i18n="overview.syncNow">Đồng bộ ngay</span></button>
+              <button class="btn btn-ghost" data-nav="discovery"><svg class="icon"><use href="#i-radar"/></svg><span data-i18n="overview.scanPcLan">Quét máy & LAN</span></button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <svg class="network" viewBox="0 0 320 190" fill="none">
+              <path d="M75 48 C130 48 150 105 165 128" stroke="rgba(124,140,255,.5)" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <path d="M250 78 C215 78 195 110 180 128" stroke="rgba(45,212,191,.5)" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <circle cx="120" cy="84" r="3" fill="#7c8cff"><animate attributeName="opacity" values="1;.2;1" dur="2.4s" repeatCount="indefinite"/></circle>
+              <circle cx="220" cy="96" r="3" fill="#2dd4bf"><animate attributeName="opacity" values=".2;1;.2" dur="2.4s" repeatCount="indefinite"/></circle>
+              <circle cx="165" cy="128" r="20" fill="rgba(124,140,255,.10)" stroke="rgba(124,140,255,.3)"/>
+            </svg>
+            <div class="net-node win"><div class="orb"><svg><use href="#i-server"/></svg></div><span class="cap" data-i18n="overview.nodeWindows">Windows</span><span class="ping"></span></div>
+            <div class="net-node wsl"><div class="orb"><svg><use href="#i-terminal"/></svg></div><span class="cap" data-i18n="overview.nodeWsl">WSL</span></div>
+            <div class="net-node lan"><div class="orb"><svg><use href="#i-wifi"/></svg></div><span class="cap" data-i18n="overview.nodeLan">LAN / Pi</span></div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-top"><div class="stat-icon ok"><svg class="icon"><use href="#i-arrows"/></svg></div><span class="stat-delta" id="stat-fwd-delta">—</span></div>
+            <div class="stat-value" id="stat-forwards">0</div>
+            <div class="stat-label" data-i18n="overview.statActivePorts">Cổng đang hoạt động</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><div class="stat-icon"><svg class="icon"><use href="#i-terminal"/></svg></div><span class="stat-delta" id="stat-wsl-state">—</span></div>
+            <div class="stat-value" id="stat-wsl">0<small> / 0</small></div>
+            <div class="stat-label" data-i18n="overview.statWslRunning">WSL đang chạy</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><div class="stat-icon warn"><svg class="icon"><use href="#i-shield"/></svg></div><span class="stat-delta" id="stat-fw-state">—</span></div>
+            <div class="stat-value" id="stat-firewall">0</div>
+            <div class="stat-label" data-i18n="overview.statFirewallRules">Firewall rule của app</div>
+          </div>
+          <div class="stat">
+            <div class="stat-top"><div class="stat-icon pink"><svg class="icon"><use href="#i-robot"/></svg></div><span class="stat-delta" id="stat-pi-state">—</span></div>
+            <div class="stat-value" id="stat-pi" style="font-size:20px">—</div>
+            <div class="stat-label" data-i18n="overview.statSavedDevices">Thiết bị / Pi đã lưu</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-arrows"/></svg><span data-i18n="overview.yourForwards">Chuyển tiếp của bạn</span></div><div class="panel-sub" id="ov-fwd-sub" data-i18n="overview.forwardsSub">Tự động cập nhật theo IP WSL</div></div>
+              <button class="btn btn-sm" data-nav="ports"><span data-i18n="overview.viewAll">Xem tất cả</span><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            </div>
+            <div class="panel-body flush" id="ov-forwards"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-terminal"/></svg><span data-i18n="overview.wslPanel">WSL</span></div><div class="panel-sub" id="ov-wsl-sub">—</div></div>
+              <button class="btn btn-sm" data-nav="discovery"><span data-i18n="overview.discovery">Khám phá</span><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            </div>
+            <div class="panel-body" id="ov-wsl"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-wifi"/></svg><span data-i18n="overview.devicesPi">Thiết bị & Pi</span></div><div class="panel-sub" data-i18n="overview.devicesPiSub">Thiết bị tìm thấy trong LAN</div></div>
+              <button class="btn btn-sm" data-action="goto-lan"><span data-i18n="overview.scanLan">Quét LAN</span><svg class="icon"><use href="#i-radar"/></svg></button>
+            </div>
+            <div class="panel-body" id="ov-devices"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-activity"/></svg><span data-i18n="overview.recentActivity">Hoạt động gần đây</span></div><div class="panel-sub" data-i18n="overview.appLog">Nhật ký ứng dụng</div></div>
+              <button class="btn btn-sm" data-nav="logs"><span data-i18n="overview.logs">Nhật ký</span><svg class="icon"><use href="#i-arrow-right"/></svg></button>
+            </div>
+            <div class="panel-body flush" id="ov-logs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PORTS ================= -->
+      <section class="view" id="view-ports" hidden>
+        <div class="toolbar">
+          <div class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="pf-search" data-i18n-placeholder="ports.searchPlaceholder" placeholder="Tìm theo tên, cổng, distro..." autocomplete="off" /></div>
+          <div class="seg" id="pf-filter">
+            <button class="active" data-filter="all" data-i18n="common.all">Tất cả</button>
+            <button data-filter="tcp">TCP</button>
+            <button data-filter="udp">UDP</button>
+            <button data-filter="issues" data-i18n="common.needsAttention">Cần chú ý</button>
+          </div>
+          <button class="btn" data-action="sync"><svg class="icon"><use href="#i-refresh"/></svg><span data-i18n="common.sync">Đồng bộ</span></button>
+          <button class="btn btn-primary right" data-action="add-forward"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="ports.addPort">Thêm cổng</span></button>
+        </div>
+        <div id="pf-summary"></div>
+        <div id="pf-list"></div>
+
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head">
+            <div><div class="panel-title"><svg class="icon"><use href="#i-external"/></svg><span data-i18n="ports.externalTitle">Portproxy bên ngoài app</span></div><div class="panel-sub" data-i18n="ports.externalSub">Rule có sẵn trên Windows (netsh) — có thể nhập vào app để quản lý</div></div>
+            <span class="tag" id="pf-external-count">0</span>
+          </div>
+          <div class="panel-body flush" id="pf-external"></div>
+        </div>
+
+      </section>
+
+      <!-- ================= FIREWALL ================= -->
+      <section class="view" id="view-firewall" hidden>
+        <div class="toolbar">
+          <div class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="fw-search" data-i18n-placeholder="firewall.searchPlaceholder" placeholder="Tìm rule, cổng, profile..." autocomplete="off" /></div>
+          <button class="btn" data-action="sync"><svg class="icon"><use href="#i-refresh"/></svg><span data-i18n="common.sync">Đồng bộ</span></button>
+          <button class="btn btn-primary right" data-action="add-firewall"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="firewall.addRule">Rule firewall</span></button>
+        </div>
+        <div id="fw-summary"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title"><svg class="icon"><use href="#i-shield"/></svg><span data-i18n="firewall.managedTitle">Rule do PortBridge quản lý</span></div><div class="panel-sub" data-i18n="firewall.managedSub">Rule của forward được tạo/xóa tự động theo cấu hình</div></div>
+            <span class="tag" id="fw-count">0</span>
+          </div>
+          <div class="panel-body flush" id="fw-list"></div>
+        </div>
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head">
+            <div><div class="panel-title"><svg class="icon"><use href="#i-alert"/></svg><span data-i18n="firewall.orphansTitle">Rule mồ côi</span></div><div class="panel-sub" data-i18n="firewall.orphansSub">Rule có tiền tố của app nhưng không còn cấu hình tương ứng</div></div>
+          </div>
+          <div class="panel-body flush" id="fw-orphans"></div>
+        </div>
+      </section>
+
+      <!-- ================= DISCOVERY ================= -->
+      <section class="view" id="view-discovery" hidden>
+        <div class="tabs" id="disc-tabs">
+          <button class="tab active" data-tab="wsl" data-i18n="discovery.tabWsl">WSL & dịch vụ</button>
+          <button class="tab" data-tab="lan" data-i18n="discovery.tabLan">Quét LAN</button>
+          <button class="tab" data-tab="windows" data-i18n="discovery.tabWindows">Windows & cổng</button>
+        </div>
+
+        <div id="disc-wsl">
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-terminal"/></svg><span data-i18n="discovery.wslDistros">Distro WSL</span></div><div class="panel-sub" id="wsl-summary">—</div></div>
+                <button class="btn btn-sm" data-action="refresh"><svg class="icon"><use href="#i-refresh"/></svg></button>
+              </div>
+              <div class="panel-body" id="wsl-distros"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-network"/></svg><span data-i18n="discovery.wslToWindows">WSL → Windows</span></div><div class="panel-sub" data-i18n="discovery.wslToWindowsSub">Địa chỉ Windows nhìn thấy từ trong WSL</div></div>
+              </div>
+              <div class="panel-body" id="wsl-host-card"></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-activity"/></svg><span data-i18n="discovery.servicesTitle">Dịch vụ đang lắng nghe trong WSL</span></div><div class="panel-sub" id="wsl-services-sub">Chọn một distro đang chạy để quét</div></div>
+              <div class="row">
+                <select class="select" id="wsl-service-distro" style="width:190px"></select>
+                <button class="btn btn-sm" data-action="scan-services"><svg class="icon"><use href="#i-radar"/></svg><span data-i18n="common.scan">Quét</span></button>
+              </div>
+            </div>
+            <div class="panel-body flush" id="wsl-services"></div>
+          </div>
+        </div>
+
+        <div id="disc-lan" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-wifi"/></svg><span data-i18n="discovery.lanScanTitle">Quét thiết bị trong LAN</span></div><div class="panel-sub" data-i18n="discovery.lanScanSub">Tìm Pi, máy chủ, thiết bị ROS và dịch vụ đang mở</div></div>
+            </div>
+            <div class="panel-body">
+              <div class="stack" style="gap:12px">
+                <div><div class="form-field"><label data-i18n="discovery.interfaceLabel">Card mạng / dải quét</label><div id="lan-interfaces" class="row wrap"></div></div></div>
+                <div class="row wrap">
+                  <div class="form-field grow" style="max-width:280px"><label data-i18n="discovery.extraPortsLabel">Cổng bổ sung (tuỳ chọn)</label><input class="input" id="lan-ports" placeholder="9090, 3000, 5000..." /></div>
+                  <button class="btn btn-primary" data-action="scan-lan" id="lan-scan-btn"><svg class="icon"><use href="#i-radar"/></svg><span data-i18n="discovery.startScan">Bắt đầu quét</span></button>
+                  <span class="small muted" id="lan-scan-note" data-i18n="discovery.scanNote">Quét /24 quanh IP card mạng, tối đa ~45 giây.</span>
+                </div>
+                <div id="lan-progress" hidden><div class="scan-progress"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-server"/></svg><span data-i18n="discovery.foundDevices">Thiết bị tìm thấy</span></div><div class="panel-sub" id="lan-result-sub">Chưa quét</div></div>
+            </div>
+            <div class="panel-body flush" id="lan-results"></div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-folder"/></svg><span data-i18n="discovery.savedDevices">Thiết bị đã lưu</span></div><div class="panel-sub" data-i18n="discovery.savedDevicesSub">Đặt một thiết bị làm Pi để điền sẵn công thức</div></div>
+            </div>
+            <div class="panel-body" id="lan-saved"></div>
+          </div>
+        </div>
+
+        <div id="disc-windows" hidden>
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-network"/></svg><span data-i18n="discovery.networkAddresses">Địa chỉ mạng</span></div><div class="panel-sub" data-i18n="discovery.networkAddressesSub">Windows, WSL và card mạng</div></div>
+              </div>
+              <div class="panel-body" id="wsl-net-info"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-lock"/></svg><span data-i18n="discovery.securityTips">Gợi ý bảo mật</span></div><div class="panel-sub" data-i18n="discovery.securityTipsSub">Mở firewall có kiểm soát</div></div>
+              </div>
+              <div class="panel-body" id="win-security-tips"></div>
+            </div>
+          </div>
+          <div class="panel" style="margin-top:16px">
+            <div class="panel-head">
+              <div><div class="panel-title"><svg class="icon"><use href="#i-server"/></svg><span data-i18n="discovery.winListenersTitle">Cổng đang mở trên Windows</span></div><div class="panel-sub" data-i18n="discovery.winListenersSub">Dịch vụ lắng nghe trên máy Windows</div></div>
+              <div class="search" style="width:220px"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="win-filter" data-i18n-placeholder="discovery.winFilterPlaceholder" placeholder="Lọc tiến trình/cổng" /></div>
+            </div>
+            <div class="panel-body flush" id="win-listeners"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= INTEGRATIONS ================= -->
+      <section class="view" id="view-integrations" hidden>
+        <div class="row wrap" style="margin-bottom:14px">
+          <span class="small muted" data-i18n="integrations.intro">Công thức chỉ là điểm bắt đầu — mọi cổng TCP/UDP đều dùng được cho bất kỳ dự án nào.</span>
+          <button class="btn btn-sm right" data-nav="info"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="integrations.explainSecurity">Giải thích & bảo mật</span></button>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title"><svg class="icon"><use href="#i-bolt"/></svg><span data-i18n="integrations.quickRecipes">Công thức nhanh</span></div><div class="panel-sub" data-i18n="integrations.quickRecipesSub">Bấm để mở form đã điền sẵn</div></div>
+          </div>
+          <div class="panel-body"><div class="preset-grid" id="int-presets"></div></div>
+        </div>
+
+        <div class="panel" style="margin-top:16px">
+          <div class="panel-head">
+            <div><div class="panel-title"><svg class="icon"><use href="#i-broadcast"/></svg><span data-i18n="integrations.ros2Title">ROS 2 / MyCobot qua WSL2 NAT</span></div><div class="panel-sub" data-i18n="integrations.ros2Sub">Sinh cấu hình Fast DDS / CycloneDDS, discovery server và rosbridge</div></div>
+          </div>
+          <div class="panel-body">
+            <div class="form-grid">
+              <div class="form-field"><label data-i18n="integrations.raspberryIp">IP Raspberry Pi</label><input class="input" id="ros2-pi" placeholder="192.168.1.50" /></div>
+              <div class="form-field"><label data-i18n="integrations.windowsLanIp">IP LAN của Windows</label><input class="input" id="ros2-windows" data-i18n-placeholder="integrations.windowsLanIpPlaceholder" placeholder="Tự phát hiện" /></div>
+              <div class="form-field"><label>ROS_DOMAIN_ID</label><input class="input" id="ros2-domain" type="number" min="0" max="232" value="42" /></div>
+              <div class="form-field"><label data-i18n="integrations.middleware">Middleware</label>
+                <select class="select" id="ros2-middleware"><option value="fastdds" data-i18n="integrations.fastDdsDefault">Fast DDS (mặc định)</option><option value="cyclonedds">CycloneDDS</option></select>
+              </div>
+              <div class="form-field full row wrap" style="gap:9px">
+                <button class="btn btn-primary" data-action="generate-ros2"><svg class="icon"><use href="#i-code"/></svg><span data-i18n="integrations.generateConfig">Tạo cấu hình</span></button>
+                <button class="btn" data-action="probe-rosbridge"><svg class="icon"><use href="#i-activity"/></svg><span data-i18n="integrations.checkPi">Kiểm tra Pi :9090</span></button>
+                <button class="btn" data-action="open-dds-firewall"><svg class="icon"><use href="#i-shield"/></svg><span data-i18n="integrations.openDdsUdp">Mở UDP DDS</span></button>
+                <span class="small muted" data-i18n="integrations.filesNote">File được ghi vào thư mục dữ liệu của app.</span>
+              </div>
+            </div>
+            <div id="ros2-result" style="margin-top:16px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= INFO ================= -->
+      <section class="view" id="view-info" hidden>
+        <div class="info-hero">
+          <div>
+            <span class="hero-kicker"><svg class="icon" style="width:12px;height:12px"><use href="#i-info"/></svg><span data-i18n="info.kicker">TRỢ GIÚP & THÔNG TIN</span></span>
+            <h2 data-i18n="info.title">Mọi thứ về PortBridge</h2>
+            <p data-i18n="info.intro">Giải thích tính năng, giới hạn WSL2, bảo mật và cách xử lý nhanh — gom một chỗ để các trang chính gọn hơn.</p>
+          </div>
+          <div class="info-meta" id="info-meta"></div>
+        </div>
+
+        <div class="info-grid">
+          <div class="panel info-card">
+            <details open>
+              <summary data-i18n="info.quickStart">Bắt đầu nhanh</summary>
+              <div class="info-body">
+                <ol class="info-list">
+                  <li data-i18n-html="info.quickStart.item1">Mở app bằng <span class="mono">PortBridge.exe</span> và bấm <b>Yes</b> ở UAC (cần Admin cho netsh/firewall).</li>
+                  <li data-i18n-html="info.quickStart.item2">Vào <b>Chuyển tiếp cổng → Mở cổng</b>: chọn TCP/UDP, cổng lắng nghe, đích WSL hoặc IP cố định, bật firewall.</li>
+                  <li data-i18n-html="info.quickStart.item3">Bấm <b>Kiểm tra</b> trên forward. Trạng thái <b>Hoạt động</b> nghĩa là rule đã áp dụng.</li>
+                </ol>
+                <div class="row wrap">
+                  <button class="btn btn-sm btn-primary" data-action="add-forward"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="info.quickStart.openPort">Mở cổng</span></button>
+                  <button class="btn btn-sm" data-nav="discovery"><svg class="icon"><use href="#i-radar"/></svg><span data-i18n="info.quickStart.scanWslLan">Quét WSL/LAN</span></button>
+                </div>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="info.tcpUdp.title">TCP, UDP và portproxy</summary>
+              <div class="info-body">
+                <p data-i18n-html="info.tcpUdp.p1"><b>TCP</b> dùng <span class="mono">netsh interface portproxy</span>, sống độc lập với app (miễn IP WSL không đổi). Cần Admin và dịch vụ <span class="mono">iphlpsvc</span>.</p>
+                <p data-i18n-html="info.tcpUdp.p2"><b>UDP</b> không có portproxy trên Windows. PortBridge mở relay trong daemon, chỉ hoạt động khi app chạy và phù hợp luồng do client khởi tạo.</p>
+                <p data-i18n-html="info.tcpUdp.p3">Rule portproxy có sẵn có thể <b>Nhập vào app</b> ở trang Chuyển tiếp cổng.</p>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="info.autoWsl.title">Tự động theo WSL và trạng thái</summary>
+              <div class="info-body">
+                <p data-i18n-html="info.autoWsl.p1">Mỗi 5–120 giây app lấy IP WSL hiện tại và vá lại portproxy. Bật <b>Tự cập nhật IP WSL</b> để theo IP mới; tắt nếu muốn ghim IP. Trên Windows 10 các distro dùng chung một IP.</p>
+                <ul class="info-list">
+                  <li data-i18n-html="info.autoWsl.li1"><b>Hoạt động</b>: rule đã áp dụng, target hợp lệ.</li>
+                  <li data-i18n-html="info.autoWsl.li2"><b>Chờ WSL</b>: chưa có distro chạy hoặc chưa lấy được IP.</li>
+                  <li data-i18n-html="info.autoWsl.li3"><b>Cần Admin</b>: daemon chưa elevated.</li>
+                  <li data-i18n-html="info.autoWsl.li4"><b>Đang bật</b>: UDP relay đang bind. <b>Lỗi</b>: xem Nhật ký.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="info.closeDaemon.title">Đóng app / tắt daemon</summary>
+              <div class="info-body">
+                <p data-i18n-html="info.closeDaemon.p1">Đóng cửa sổ Edge/Chrome <b>không</b> tắt daemon: port forwarding, UDP relay và đồng bộ WSL vẫn chạy nền (khoảng 40–60 MB RAM).</p>
+                <p data-i18n-html="info.closeDaemon.p2">Muốn tắt thật: nút <b>nguồn</b> ở sidebar, <b>Cài đặt → Vùng nguy hiểm → Dừng ứng dụng</b>, hoặc chạy <span class="mono">PortBridge.exe --stop</span> / <span class="mono">stop.cmd</span>.</p>
+                <p data-i18n-html="info.closeDaemon.p3">Nếu autostart đang bật, lần đăng nhập Windows sau daemon sẽ tự chạy lại. Tắt autostart trong Cài đặt hoặc cài lại với <span class="mono">--no-autostart</span> nếu chỉ muốn bật khi cần.</p>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="info.firewallProfile.title">Firewall, profile và RemoteAddress</summary>
+              <div class="info-body">
+                <p data-i18n-html="info.firewallProfile.p1">PortBridge chỉ quản lý rule có tiền tố <span class="mono">PortBridge - </span>; rule hệ thống khác được giữ nguyên.</p>
+                <p data-i18n-html="info.firewallProfile.p2"><b>Profile</b> phải khớp loại mạng Windows (Private/Domain/Public). Rule WSL → Windows nên dùng <b>RemoteAddress</b> = subnet WSL thay vì mở mọi nguồn.</p>
+                <p data-i18n="info.firewallProfile.p3">Rule mồ côi (còn trên Windows, hết cấu hình) có thể xóa ở trang Tường lửa.</p>
+              </div>
+            </details>
+          </div>
+
+          <div class="panel info-card">
+            <details>
+              <summary data-i18n="info.wslToWindows.title">WSL → Windows</summary>
+              <div class="info-body">
+                <p data-i18n-html="info.wslToWindows.p1">WSL gọi dịch vụ Windows qua IP gateway/nameserver (xem trang Khám phá). Dịch vụ Windows phải listen <span class="mono">0.0.0.0</span> hoặc IP adapter WSL, và firewall phải cho phép subnet WSL.</p>
+                <p data-i18n="info.wslToWindows.p2">Không cần portproxy cho chiều này; chỉ cần firewall rule giới hạn đúng nguồn.</p>
+                <button class="btn btn-sm" data-action="wsl-to-windows"><svg class="icon"><use href="#i-shield"/></svg><span data-i18n="info.wslToWindows.grant">Cấp quyền WSL → Windows</span></button>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="info.wsl2Ros.title">WSL2 NAT, ROS 2 và MyCobot</summary>
+              <div class="info-body">
+                <p data-i18n-html="info.wsl2Ros.p1">Windows 10 WSL2 dùng NAT: multicast DDS không qua LAN, Pi không chủ động vào WSL. Port forward TCP <b>không đủ</b> cho DDS.</p>
+                <ul class="info-list">
+                  <li data-i18n-html="info.wsl2Ros.li1">Ổn định nhất: <b>rosbridge TCP 9090</b> hoặc <b>Tailscale/ZeroTier</b>.</li>
+                  <li data-i18n-html="info.wsl2Ros.li2">Thử DDS: Fast DDS Discovery Server UDP 11811 + unicast peers hai phía.</li>
+                  <li data-i18n="info.wsl2Ros.li3">Pi 2GB chỉ nên chạy node/rosbridge headless.</li>
+                </ul>
+                <div class="row wrap">
+                  <button class="btn btn-sm" data-nav="integrations"><svg class="icon"><use href="#i-bolt"/></svg><span data-i18n="info.wsl2Ros.openRos2">Mở công thức ROS 2</span></button>
+                  <button class="btn btn-sm" data-action="wsl-to-windows"><svg class="icon"><use href="#i-shield"/></svg><span data-i18n="info.wsl2Ros.firewallWsl">Firewall WSL</span></button>
+                </div>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="info.security.title">Bảo mật</summary>
+              <div class="info-body">
+                <ul class="info-list">
+                  <li data-i18n-html="info.security.li1">Chỉ mở cổng thật sự cần; ưu tiên bind <span class="mono">127.0.0.1</span> nếu chỉ dùng nội bộ.</li>
+                  <li data-i18n-html="info.security.li2">Giới hạn <b>RemoteAddress</b> (subnet WSL/Tailscale) khi có thể.</li>
+                  <li data-i18n="info.security.li3">Không mở SSH/Redis/DB không mật khẩu ra Internet.</li>
+                  <li data-i18n="info.security.li4">PortBridge không mở router/NAT. Dùng Tailscale hoặc reverse proxy có xác thực.</li>
+                  <li data-i18n="info.security.li5">Chỉ tin rule do bạn tạo; xem kỹ rule mồ côi trước khi xóa.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="info.mcp.title">MCP cho agent</summary>
+              <div class="info-body">
+                <p data-i18n-html="info.mcp.p1">Agent gọi <span class="mono">PortBridge.exe --mcp</span> (28 tool). UI tự sinh snippet và thêm vào OpenCode, có backup.</p>
+                <div class="row wrap">
+                  <button class="btn btn-sm" data-nav="settings"><svg class="icon"><use href="#i-code"/></svg><span data-i18n="info.mcp.openSettings">Mở Cài đặt & MCP</span></button>
+                  <button class="btn btn-sm" data-action="copy-log-path"><svg class="icon"><use href="#i-folder"/></svg><span data-i18n="common.copyLogPath">Copy log path</span></button>
+                </div>
+              </div>
+            </details>
+
+            <details>
+              <summary data-i18n="info.docsData.title">Tài liệu & dữ liệu</summary>
+              <div class="info-body">
+                <p data-i18n-html="info.docsData.p1">Tài liệu trong gói ZIP: <span class="mono">HUONG-DAN-SU-DUNG.html</span>, <span class="mono">README.md</span>, <span class="mono">docs\EXE.md</span>, <span class="mono">docs\MCP-TOOLS.md</span>, <span class="mono">docs\ROS2-WSL-PI.md</span>.</p>
+                <p><span data-i18n-html="info.docsData.p2Before">Dữ liệu: </span><span class="mono" id="info-data">—</span><span data-i18n-html="info.docsData.p2After">. Token/log nằm cùng thư mục; không gửi token cho người khác.</span></p>
+                <p data-i18n-html="info.docsData.p3">Nếu UI bị tràn trên màn hình nhỏ, dùng nút <b>− / + / Fit</b> ở góc phải trên.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= LOGS ================= -->
+      <section class="view" id="view-logs" hidden>
+        <div class="toolbar">
+          <div class="seg" id="log-filter">
+            <button class="active" data-filter="all" data-i18n="common.all">Tất cả</button>
+            <button data-filter="info">Info</button>
+            <button data-filter="success">Success</button>
+            <button data-filter="warn">Warn</button>
+            <button data-filter="error">Error</button>
+          </div>
+          <div class="search"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="log-search" data-i18n-placeholder="logs.searchPlaceholder" placeholder="Tìm trong log..." /></div>
+          <button class="btn" data-action="copy-log-path"><svg class="icon"><use href="#i-folder"/></svg><span data-i18n="logs.filePath">Đường dẫn file</span></button>
+          <button class="btn btn-danger right" data-action="clear-logs"><svg class="icon"><use href="#i-trash"/></svg><span data-i18n="logs.clearLogs">Xóa log</span></button>
+        </div>
+        <div id="log-list"></div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="view" id="view-settings" hidden>
+        <div class="settings-grid">
+          <div class="stack" style="gap:16px">
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-globe"/></svg><span data-i18n="settings.languageTitle">Ngôn ngữ</span></div><div class="panel-sub" data-i18n="settings.languageSub">Chọn ngôn ngữ hiển thị của giao diện.</div></div>
+              </div>
+              <div class="panel-body">
+                <select class="select" id="locale-select" name="locale" data-locale-select data-allow-rerender="1" data-action="set-locale" data-i18n-aria-label="settings.languageSelectLabel" aria-label="Ngôn ngữ">
+                  <option value="vi" data-i18n="locale.vi">Tiếng Việt</option>
+                  <option value="en" data-i18n="locale.en">English</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-sliders"/></svg><span data-i18n="settings.behaviorTitle">Hành vi tự động</span></div><div class="panel-sub" data-i18n="settings.behaviorSub">Áp dụng cho mọi dự án</div></div>
+              </div>
+              <div class="panel-body" id="settings-panel"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-code"/></svg><span data-i18n="settings.mcpTitle">MCP cho agent</span></div><div class="panel-sub" data-i18n="settings.mcpSub">Cho OpenCode/Claude/Cursor điều khiển app bằng tool</div></div>
+                <button class="btn btn-sm" data-action="register-mcp"><svg class="icon"><use href="#i-plus"/></svg><span data-i18n="settings.addToOpenCode">Thêm vào OpenCode</span></button>
+              </div>
+              <div class="panel-body" id="mcp-panel"></div>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:16px">
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-power"/></svg><span data-i18n="settings.startupTitle">Khởi động cùng Windows</span></div><div class="panel-sub" data-i18n="settings.startupSub">Task Scheduler, chạy quyền cao nhất</div></div>
+                <span class="tag" id="task-status">—</span>
+              </div>
+              <div class="panel-body" id="startup-panel"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-folder"/></svg><span data-i18n="settings.pathsTitle">Vị trí & phiên bản</span></div></div>
+              </div>
+              <div class="panel-body" id="paths-panel"></div>
+            </div>
+            <div class="panel danger-zone">
+              <div class="panel-head">
+                <div><div class="panel-title"><svg class="icon"><use href="#i-alert"/></svg><span data-i18n="settings.dangerTitle">Vùng nguy hiểm</span></div><div class="panel-sub" data-i18n="settings.dangerSub">Thao tác ảnh hưởng hệ thống</div></div>
+              </div>
+              <div class="panel-body" id="danger-panel"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script src="/locales.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

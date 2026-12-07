@@ -1,0 +1,59 @@
+# PortBridge — Windows ↔ WSL ↔ LAN
+
+Ngôn ngữ: [Tiếng Việt](llms.txt) · [English](llms.en.txt)
+
+> App local quản lý port forwarding (TCP/UDP), firewall và khám phá WSL/LAN cho Windows 10/11. Có thể build một file PortBridge.exe chứa UI + daemon + MCP server; không phải app ROS 2 chuyên dụng — ROS 2/MyCobot chỉ là công thức tích hợp.
+
+## Quick facts
+
+- EXE: build với Bun bằng `bun scripts/build-exe.cjs`; chạy → UAC → UI http://127.0.0.1:17654/
+- Máy mới: `install-new-pc.bat` (kiểm tra + cài); chỉ kiểm tra: `--check-only`
+- Cài shortcut/autostart: `PortBridge.exe --install`
+- Dừng/gỡ: `--stop`, `--uninstall [--purge]`
+- MCP: `PortBridge.exe --mcp` (stdio, key `portbridge`, 28 tools)
+- UI embedded; data: %LOCALAPPDATA%\PortBridge\ (config.json, token, app.log, ros2\)
+- TCP: netsh interface portproxy; UDP: relay trong daemon
+- Firewall: prefix `PortBridge - `, hỗ trợ profile + RemoteAddress
+- Autostart: Task Scheduler `PortBridge`, ẩn console, quyền cao nhất
+- Build: Bun `bun scripts/build-exe.cjs`
+
+## Docs
+
+- [README.md](README.md): cài đặt, tính năng, kịch bản, troubleshooting
+- [HUONG-DAN-SU-DUNG.html](HUONG-DAN-SU-DUNG.html): hướng dẫn người dùng có ảnh
+- [docs/EXE.md](docs/EXE.md): bản EXE, UAC, install/uninstall, MCP
+- [docs/HUONG-DAN.md](docs/HUONG-DAN.md): hướng dẫn UI và workflow
+- [docs/MCP-TOOLS.md](docs/MCP-TOOLS.md): schema/args cho 28 tool, workflows
+- [docs/ROS2-WSL-PI.md](docs/ROS2-WSL-PI.md): WSL2 NAT, DDS, rosbridge, MyCobot
+- [docs/KIEN-TRUC.md](docs/KIEN-TRUC.md): kiến trúc, API, dữ liệu, đóng gói
+- [AGENTS.md](AGENTS.md): quy tắc cho agent
+
+## API highlights
+
+GET /api/state, GET /api/events, POST /api/scan, POST /api/sync, POST/PATCH/DELETE /api/forwards, POST /api/firewall, GET /api/wsl/services, POST /api/scan/lan, POST /api/ros2/generate, GET /api/logs, GET /api/integration.
+
+## MCP quick config (OpenCode)
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "portbridge": {
+        "type": "local",
+        "command": ["C:\\Path\\To\\PortBridge.exe", "--mcp"],
+        "environment": { "MYCOBOT_PF_URL": "http://127.0.0.1:17654" },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+Nếu chưa `--install`, dùng đường dẫn EXE hiện tại (ví dụ `...\portforward-APP\PortBridge.exe`).
+
+## Safety
+
+- EXE cần UAC để sửa netsh/firewall; `--dry-run --no-elevate` để demo.
+- Tool xóa cần `confirm:true`; nên dry-run trước.
+- Không mở cổng quản trị ra Internet; dùng Tailscale/reverse proxy.
+- WSL2 Windows 10 dùng NAT: DDS multicast không qua LAN; ưu tiên rosbridge/Tailscale.

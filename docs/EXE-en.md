@@ -1,0 +1,214 @@
+# PortBridge EXE — one file, ready to run
+
+**English** · [Tiếng Việt](EXE.md)
+
+## 1. Release file
+
+```
+.\PortBridge.exe
+```
+
+- ~82 MB; contains the **UI, icon, daemon, 28-tool MCP server and Bun runtime**.
+- No Node/Bun install, no `src/` folder and no `npm install` required.
+- You can copy the EXE to the Desktop, a USB drive or another disk and run it.
+- User data lives separately at `%LOCALAPPDATA%\PortBridge` (config, token, logs, the installed EXE copy when `--install` is used).
+
+> This is still a local web-UI app: the EXE runs the daemon and opens the interface in an **Edge/Chrome app window** (`--app` mode, no address bar) or the default browser. It is not an embedded native WebView window; that would require Electron/WebView2 (a larger file). You can “Install” it as a PWA to get its own taskbar entry/shortcut.
+
+## 2. How to run
+
+### A completely new Windows machine
+
+Use `install-new-pc.bat` from the ZIP package. It checks Windows/PowerShell/WSL/Edge/IP Helper/port 17654/write permissions, requests UAC, installs shortcuts + autostart and then opens the app.
+
+```powershell
+.\install-new-pc.bat                 # check + install + ask about autostart
+.\install-new-pc.bat --check-only    # check only, no system changes
+.\install-new-pc.bat --no-autostart  # do not run in the background at sign-in
+.\install-new-pc.bat --autostart     # enable autostart without asking
+.\install-new-pc.bat --no-start      # install but do not open the app
+```
+
+By default the BAT asks **whether to enable autostart**. Choose **N** if you only need it occasionally: the app then runs only when you open the shortcut/EXE, and every cold boot needs UAC. You can toggle it later in **Settings & MCP → Start with Windows**; `--install --no-autostart` also removes an existing task.
+
+WSL is **optional**: the app still works for LAN/Pi/Windows without WSL. If you need WSL, the BAT suggests `wsl --install -d Ubuntu` and a reboot.
+
+### First run
+
+```powershell
+.\PortBridge.exe
+```
+
+1. Windows shows **UAC** (Administrator is needed for `netsh portproxy` + firewall).
+2. Click **Yes**.
+3. The daemon runs hidden and the UI opens in an **Edge/Chrome app window** (no address bar) if Edge/Chrome is available; otherwise the default browser opens. Internal URL: `http://127.0.0.1:17654/`.
+4. If UAC is cancelled, the app shows an error dialog.
+
+To always use the default browser instead of the app window, set the environment variable `PORTBRIDGE_BROWSER=default`.
+
+If the daemon is already running (for example via the autostart task), running the EXE only reopens the UI and **does not ask for UAC**.
+
+**Closing the UI window does not stop the daemon**: port forwarding/UDP relay/WSL sync keep running in the background. Shut it down with the power button in the sidebar, **Settings → Danger zone → Stop application**, `stop.cmd`, or `PortBridge.exe --stop`. If autostart is enabled, the daemon starts again at the next sign-in; use `--install --no-autostart` to turn that off permanently.
+
+### Install shortcuts + autostart
+
+```powershell
+.\PortBridge.exe --install
+```
+
+What the installer does:
+
+1. Copies the EXE to `%LOCALAPPDATA%\PortBridge\PortBridge.exe` (stable path).
+2. Creates the `PortBridge` shortcut in the **Start Menu** and on the **Desktop**.
+3. Creates the `PortBridge` task in Task Scheduler: runs at sign-in, highest privileges, fully hidden.
+4. Starts the app and opens the UI.
+
+Options:
+
+```powershell
+.\PortBridge.exe --install --no-autostart   # do not create the task
+.\PortBridge.exe --install --no-shortcuts   # do not create shortcuts
+.\PortBridge.exe --install --no-start       # install only
+```
+
+You can toggle the task later in **Settings & MCP → Start with Windows**.
+
+### Demo without changing the system
+
+```powershell
+.\PortBridge.exe --dry-run --no-elevate --port 17655
+```
+
+- Does not call real netsh/firewall; uses fake TCP/firewall data.
+- Still runs the UI, WSL scan, LAN scan, UDP relay and ROS 2 config.
+- Use it when you do not want to grant Administrator rights yet.
+
+### Other commands
+
+| Command | Meaning |
+|---|---|
+| `PortBridge.exe` | Open the app (UAC if needed) |
+| `PortBridge.exe --install` | Install shortcuts + autostart |
+| `PortBridge.exe --uninstall` | Remove task/shortcuts/firewall/portproxy, keep data |
+| `PortBridge.exe --uninstall --purge` | Remove + delete `%LOCALAPPDATA%\PortBridge` |
+| `PortBridge.exe --stop` | Stop the daemon (API, no Admin needed) |
+| `PortBridge.exe --mcp` | MCP stdio server |
+| `PortBridge.exe --daemon --no-browser` | Run the daemon hidden (internal) |
+| `PortBridge.exe --task` | Task Scheduler mode |
+| `PortBridge.exe --port 17655` | Change the port |
+| `PortBridge.exe --data-dir D:\PB` | Change the data directory |
+| `PortBridge.exe --no-browser` | Do not open a browser |
+| `PortBridge.exe --help` / `--version` | Help / version |
+
+## 3. MCP for agents
+
+The snippet generated by the UI points to the EXE:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "portbridge": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\HAT\\AppData\\Local\\PortBridge\\PortBridge.exe",
+          "--mcp"
+        ],
+        "environment": {
+          "MYCOBOT_PF_URL": "http://127.0.0.1:17654"
+        },
+        "enabled": true
+      }
+    }
+  }
+}
+```
+
+- UI: **Settings & MCP → Add to OpenCode** (backs up automatically).
+- Restart OpenCode.
+- If the daemon is not running, the `portbridge_status` tool reports it; call `start_daemon` (may show UAC).
+- `--mcp` opens no console and no browser; stdout is reserved for JSON-RPC.
+
+## 4. Data & paths
+
+| Item | Path |
+|---|---|
+| Config/token/log | `%LOCALAPPDATA%\PortBridge` |
+| Installed EXE copy | `%LOCALAPPDATA%\PortBridge\PortBridge.exe` |
+| Task | Task Scheduler → `PortBridge` |
+| Shortcuts | Start Menu + Desktop |
+| UI | `http://127.0.0.1:17654/` |
+| Log | `%LOCALAPPDATA%\PortBridge\app.log` |
+
+If you run with a different `--data-dir`, the UI/MCP snippet uses that data dir; the autostart task does not know about that variable (use the default data dir for installations).
+
+## 5. Upgrading
+
+1. Build a new EXE (or receive a new file).
+2. Run `PortBridge.exe --install`.
+3. The installer stops the old daemon, overwrites the new build in AppData, updates shortcuts/task and restarts.
+
+No need to uninstall first; config/token are preserved.
+
+## 6. Uninstall
+
+```powershell
+.\PortBridge.exe --uninstall
+```
+
+Removes:
+
+- The `PortBridge` task.
+- Start Menu/Desktop shortcuts.
+- Firewall rules with the `PortBridge - ` prefix.
+- Portproxy entries for forwards in the config.
+- The EXE copy in AppData.
+
+Keeps config/log/token. Add `--purge` to delete the whole data dir (after the process exits).
+
+If you added MCP to `opencode.json`, remove the `mcp.servers.portbridge` key after uninstalling (PortBridge does not edit OpenCode config during uninstall).
+
+## 7. Security & SmartScreen
+
+- The EXE is unsigned → SmartScreen/AV may warn. Choose **More info → Run anyway**.
+- The app sends no data out; it only calls `netsh`, PowerShell, `wsl.exe` and Task Scheduler on the local machine.
+- The daemon binds `127.0.0.1` only; the API requires an internal token; the UI checks Host/Origin.
+- It does not open router/NAT; use Tailscale/reverse proxy for Internet access.
+
+## 8. Rebuild from source
+
+Requires Bun on Windows:
+
+```powershell
+bun scripts\build-exe.cjs
+```
+
+The script:
+
+1. `scripts/embed-ui.cjs` → generates `src/daemon/embedded-ui.cjs` (embedded UI).
+2. `bun build --compile src/main.cjs --outfile PortBridge.exe`.
+3. Embeds `icon.ico`, metadata (`FileVersion 1.0.0.0`) and enables `--windows-hide-console`.
+
+After changing `src/ui/*`, you **must rebuild** the EXE; for dev use `node tests\run-dry.cjs` to view the UI directly.
+
+## 9. EXE limitations
+
+- Still requires Windows **PowerShell**, `netsh` and `wsl.exe`; these are OS components and are not bundled.
+- Docs (`README`, `docs/`) are **not embedded** in the EXE; the UI reports “Not included in EXE” if the EXE runs from a folder without docs. MCP still works.
+- No native tray icon; it uses a hidden task + shortcut/PWA.
+- UAC still appears on first run or when the autostart task is not enabled.
+- Windows 10 has no mirrored networking; DDS still faces NAT limitations (see `ROS2-WSL-PI-en.md`).
+
+## 10. EXE troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Double-click does nothing | Wait for UAC; if UAC is cancelled an error dialog appears. Run from PowerShell for more output. |
+| UAC appears every time | Enable the autostart task (`--install` or the UI). |
+| Browser does not open | Open `http://127.0.0.1:17654/` manually; check `--no-browser`. |
+| MCP reports no connection | Run the EXE once; check the daemon; call the `start_daemon` tool. |
+| MCP does not see tools | Restart OpenCode after editing `opencode.json`. |
+| Shortcut points to the wrong place | Re-run `--install`; the shortcut should point to `%LOCALAPPDATA%\PortBridge\PortBridge.exe`. |
+| EXE blocked by SmartScreen | More info → Run anyway; add an AV exception if needed. |
+| Port 17654 is taken | Use `--port 17655` or close the other app. |
+| Installed but the task does not run | Check Task Scheduler → `PortBridge`; re-run `--install` after moving the folder. |

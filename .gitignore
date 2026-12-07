@@ -1,0 +1,9 @@
+node_modules/
+data/
+*.log
+dist/
+PortBridge.exe
+src/daemon/embedded-ui.cjs
+install-log.txt
+.DS_Store
+Thumbs.db

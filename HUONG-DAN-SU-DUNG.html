@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PortBridge — Hướng dẫn sử dụng</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f8fc; --card: #ffffff; --text: #0f1a2e; --muted: #5b6b85;
+    --line: #dfe6f1; --accent: #4f5fe8; --accent2: #0d9488; --code: #eef2ff;
+    --warn: #9a6700; --danger: #b42318; --ok: #047857;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #070b14; --card: #111a2b; --text: #eef3ff; --muted: #9aa9c0;
+      --line: #223048; --accent: #8b9aff; --accent2: #2dd4bf; --code: #0b1526;
+      --warn: #fbbf24; --danger: #fb7185; --ok: #34d399;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.65 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 36px 22px 70px; }
+  .hero {
+    border: 1px solid var(--line); background: var(--card);
+    border-radius: 20px; padding: 30px 32px; margin-bottom: 24px;
+    box-shadow: 0 24px 50px -34px rgba(20, 40, 80, .45);
+  }
+  .kicker { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  h1 { margin: 8px 0 6px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -.045em; line-height: 1.1; }
+  h2 { margin: 36px 0 12px; font-size: 22px; letter-spacing: -.03em; }
+  h3 { margin: 22px 0 8px; font-size: 16px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--muted); font-size: 15px; max-width: 65ch; }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+  .badge { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 11px; color: var(--muted); }
+  a.badge { color: var(--accent); text-decoration: none; }
+  a.badge:hover { text-decoration: underline; }
+  .card { border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 20px 22px; margin: 14px 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .wrap { padding: 20px 14px 50px; } .hero { padding: 24px 20px; } }
+  .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .toc a { color: var(--accent); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  code, .mono { font-family: "Cascadia Code", Consolas, monospace; font-size: .9em; background: var(--code); border-radius: 5px; padding: 1px 5px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 12px 0; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+  img { max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; display: block; margin: 12px 0 6px; }
+  .caption { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .danger { color: var(--danger); }
+  .callout { border-left: 3px solid var(--accent); background: var(--code); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0; font-size: 13.5px; }
+  .callout.warn { border-left-color: var(--warn); }
+  .callout.danger { border-left-color: var(--danger); }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  .footer { border-top: 1px solid var(--line); margin-top: 42px; padding-top: 16px; color: var(--muted); font-size: 12px; }
+  a { color: var(--accent); }
+  @media print {
+    body { background: #fff; color: #000; }
+    .card, .hero { box-shadow: none; break-inside: avoid; }
+    .toc, .footer a { display: none; }
+    a { color: #000; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="hero">
+    <div class="kicker">PortBridge · Windows ↔ WSL ↔ LAN</div>
+    <h1>Hướng dẫn sử dụng</h1>
+    <p class="lead">Một file <strong>PortBridge.exe</strong> để mở cổng, cấp firewall và quản lý kết nối giữa Windows, WSL2 và thiết bị LAN. Tài liệu này dành cho người dùng cuối; phần kỹ thuật nằm trong <code>docs\</code>.</p>
+    <div class="badges">
+      <span class="badge">Bản EXE 1.0.0</span>
+      <span class="badge">Không cần Node/Bun</span>
+      <span class="badge">UAC / Admin</span>
+      <span class="badge">UI tiếng Việt</span>
+      <span class="badge">MCP 28 tool</span>
+      <a class="badge" href="HUONG-DAN-SU-DUNG.en.html">English</a>
+    </div>
+    <ul class="toc">
+      <li><a href="#quick">1. Chạy nhanh</a></li>
+      <li><a href="#ui">2. Các trang trong UI</a></li>
+      <li><a href="#scenarios">3. Tình huống thường gặp</a></li>
+      <li><a href="#small">4. Màn hình nhỏ / zoom</a></li>
+      <li><a href="#mcp">5. MCP cho agent</a></li>
+      <li><a href="#security">6. Bảo mật</a></li>
+      <li><a href="#trouble">7. Xử lý lỗi</a></li>
+      <li><a href="#files">8. File &amp; dữ liệu</a></li>
+    </ul>
+  </section>
+
+  <h2 id="quick">1. Chạy nhanh</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Lần đầu</h3>
+      <ol>
+        <li>Mở thư mục đã giải nén, chạy <code>install-new-pc.bat</code> (kiểm tra môi trường + cài) hoặc chạy trực tiếp <code>PortBridge.exe</code>.</li>
+        <li>Windows hỏi <strong>UAC</strong> → bấm <strong>Yes</strong>. App cần Admin cho <code>netsh portproxy</code> và firewall.</li>
+        <li>BAT hỏi có bật autostart không; chọn <strong>N</strong> nếu chỉ muốn bật khi cần.</li>
+        <li>UI mở trong cửa sổ app Edge/Chrome (không thanh địa chỉ) hoặc browser mặc định.</li>
+      </ol>
+      <pre><code>install-new-pc.bat                 # kiểm tra + cài, hỏi autostart
+install-new-pc.bat --check-only    # chỉ kiểm tra
+install-new-pc.bat --no-autostart  # không chạy nền khi đăng nhập
+PortBridge.exe --stop              # dừng daemon thật
+PortBridge.exe --uninstall         # gỡ (thêm --purge để xóa dữ liệu)</code></pre>
+    </div>
+    <div class="card">
+      <h3>Kiểm tra nhanh</h3>
+      <ul>
+        <li>Góc phải trên: pill <strong>Admin</strong> màu xanh.</li>
+        <li>Trang <strong>Tổng quan</strong>: thấy WSL, IP, số forward.</li>
+        <li>Tạo một forward → trạng thái <span class="ok">Hoạt động</span>.</li>
+        <li>Bấm <strong>Kiểm tra</strong> trên forward để probe cổng.</li>
+      </ul>
+      <div class="callout">Nếu pill ghi <strong>Chưa Admin</strong>, bấm banner vàng <strong>Chạy lại với Admin</strong>.</div>
+    </div>
+  </div>
+
+  <h2 id="ui">2. Các trang trong UI</h2>
+  <img src="docs/screenshots/overview.png" alt="Tổng quan PortBridge">
+  <div class="caption">Tổng quan: trạng thái, forward gần đây, WSL, thiết bị và log.</div>
+
+  <table>
+    <tr><th>Trang</th><th>Dùng để</th></tr>
+    <tr><td><strong>Tổng quan</strong></td><td>Xem nhanh forward, WSL, firewall, Pi; đồng bộ/quét.</td></tr>
+    <tr><td><strong>Chuyển tiếp cổng</strong></td><td>Tạo/sửa/xóa TCP/UDP forward; nhập portproxy có sẵn.</td></tr>
+    <tr><td><strong>Tường lửa</strong></td><td>Rule inbound của app; profile, RemoteAddress, rule mồ côi.</td></tr>
+    <tr><td><strong>Khám phá</strong></td><td>Quét dịch vụ trong WSL, quét LAN, xem listener Windows, WSL → Windows.</td></tr>
+    <tr><td><strong>Công thức</strong></td><td>Preset nhanh; sinh cấu hình ROS 2/MyCobot.</td></tr>
+    <tr><td><strong>Nhật ký</strong></td><td>Log, lỗi netsh/firewall/WSL.</td></tr>
+    <tr><td><strong>Thông tin</strong></td><td>Giải thích tính năng, giới hạn, bảo mật, tài liệu.</td></tr>
+    <tr><td><strong>Cài đặt &amp; MCP</strong></td><td>Tự động hóa, autostart, snippet MCP, đường dẫn.</td></tr>
+  </table>
+
+  <img src="docs/screenshots/ports.png" alt="Chuyển tiếp cổng">
+  <div class="caption">Chuyển tiếp cổng: mỗi dòng có trạng thái, bật/tắt, kiểm tra, sửa, xóa.</div>
+
+  <h2 id="scenarios">3. Tình huống thường gặp</h2>
+
+  <div class="card">
+    <h3>3.1. Điện thoại/Pi mở web dev trong WSL</h3>
+    <ol>
+      <li><strong>Chuyển tiếp cổng → Mở cổng</strong>.</li>
+      <li>TCP, listen <code>3000</code>, target <code>3000</code>, kiểu <strong>WSL</strong>, bật Firewall.</li>
+      <li>Bấm <strong>Tạo forward</strong>. Điện thoại mở <code>http://IP-LAN-Windows:3000</code>.</li>
+    </ol>
+    <p>Nếu app trong WSL chỉ bind <code>127.0.0.1</code>, hãy đổi sang <code>0.0.0.0</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.2. SSH vào WSL</h3>
+    <p>Tạo TCP <code>2222 → 22</code> (WSL), firewall bật. Từ máy khác: <code>ssh -p 2222 user@IP-Windows</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.3. WSL gọi dịch vụ trên Windows</h3>
+    <ol>
+      <li><strong>Khám phá → WSL &amp; dịch vụ</strong>, xem <strong>Windows host</strong> (ví dụ <code>172.23.112.1</code>).</li>
+      <li>Trong WSL: <code>curl http://172.23.112.1:8000</code>.</li>
+      <li>Nếu bị chặn: tạo rule firewall cổng <code>8000</code>, chọn cả 3 profile, nguồn <strong>Chỉ subnet WSL</strong>.</li>
+    </ol>
+    <div class="callout warn">Dịch vụ Windows phải listen <code>0.0.0.0</code> hoặc IP adapter WSL, không chỉ localhost.</div>
+  </div>
+
+  <div class="card">
+    <h3>3.4. Raspberry Pi / MyCobot</h3>
+    <ol>
+      <li><strong>Khám phá → Quét LAN</strong>, chọn card mạng LAN/hotspot.</li>
+      <li>Tìm thiết bị có cổng 22/9000/9090 → <strong>Đặt làm Pi</strong>.</li>
+      <li>Tạo forward kiểu <strong>IP cố định</strong> nếu muốn truy cập qua Windows, ví dụ TCP <code>9000 → IP-Pi:9000</code>.</li>
+    </ol>
+    <p>Pi 2GB chỉ nên chạy node/rosbridge headless; PortBridge chạy trên Windows.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.5. ROS 2 / rosbridge</h3>
+    <p>Windows 10 WSL2 dùng NAT: multicast DDS không qua LAN. Ưu tiên:</p>
+    <ul>
+      <li><strong>rosbridge TCP 9090</strong> trên Pi, client kết nối <code>ws://IP-Pi:9090</code>.</li>
+      <li><strong>Tailscale/ZeroTier</strong> nếu cần ROS 2 hai chiều.</li>
+      <li>Thử Fast DDS Discovery Server + unicast peers; xem <code>docs\ROS2-WSL-PI.md</code>.</li>
+    </ul>
+    <p>Vào <strong>Công thức</strong> để sinh file cấu hình và kiểm tra Pi:9090.</p>
+  </div>
+
+  <div class="card">
+    <h3>3.6. Rule portproxy cũ</h3>
+    <p>Ở trang Chuyển tiếp cổng, mục <strong>Portproxy bên ngoài app</strong> → <strong>Nhập vào app</strong> để quản lý. App không tự xóa rule ngoài app.</p>
+  </div>
+
+  <h2 id="small">4. Màn hình nhỏ / zoom</h2>
+  <div class="callout warn"><strong>Đóng cửa sổ UI không tắt daemon.</strong> Port forwarding, UDP relay và đồng bộ WSL vẫn chạy nền (~40–60 MB RAM). Muốn tắt thật: nút nguồn ở sidebar, <strong>Cài đặt → Vùng nguy hiểm → Dừng ứng dụng</strong>, <code>stop.cmd</code> hoặc <code>PortBridge.exe --stop</code>. Nếu autostart bật, lần đăng nhập Windows sau app tự chạy lại; tắt trong Cài đặt nếu không muốn.</div>
+  <p>Góc phải trên có nhóm <strong>− 100% + Fit</strong>:</p>
+  <ul>
+    <li><strong>− / +</strong>: giảm/tăng 10% (Ctrl − / Ctrl +).</li>
+    <li><strong>100%</strong>: về mặc định (Ctrl 0).</li>
+    <li><strong>Fit</strong>: tự thu theo chiều rộng màn hình; hữu ích với 1366×768, 1024×600 hoặc cửa sổ nhỏ.</li>
+  </ul>
+  <p>Mức zoom được lưu theo trình duyệt. Giao diện cũng responsive: sidebar thu gọn dưới 960px; bảng và form chuyển một cột trên điện thoại.</p>
+  <img src="docs/screenshots/info.png" alt="Trang Thông tin">
+  <div class="caption">Trang Thông tin gom giải thích tính năng, giới hạn và bảo mật.</div>
+
+  <h2 id="mcp">5. MCP cho agent</h2>
+  <p>Bản EXE tích hợp MCP server 28 tool. Trong <strong>Cài đặt &amp; MCP → Thêm vào OpenCode</strong>, app tự thêm:</p>
+  <pre><code>"portbridge": {
+  "type": "local",
+  "command": ["C:\\Users\\HAT\\AppData\\Local\\PortBridge\\PortBridge.exe", "--mcp"],
+  "environment": { "MYCOBOT_PF_URL": "http://127.0.0.1:17654" },
+  "enabled": true
+}</code></pre>
+  <p>Sau đó khởi động lại OpenCode. Agent có thể gọi <code>portbridge_status</code>, <code>scan_environment</code>, <code>create_port_forward</code>, <code>open_firewall_port</code>, <code>scan_lan</code>, <code>wsl_services</code>, <code>get_logs</code>... Xem <code>docs\MCP-TOOLS.md</code>.</p>
+  <div class="callout">Tool xóa cần <code>confirm:true</code>; nên dùng <code>dryRun</code> trước. Agent không nên tự mở cổng quản trị ra Internet.</div>
+
+  <h2 id="security">6. Bảo mật</h2>
+  <ul>
+    <li>Chỉ mở cổng thật sự cần; ưu tiên bind <code>127.0.0.1</code> nếu chỉ dùng nội bộ.</li>
+    <li>Dùng rule firewall giới hạn <strong>RemoteAddress</strong> (subnet WSL/Tailscale).</li>
+    <li>Không mở SSH/Redis/DB không mật khẩu ra mạng công cộng.</li>
+    <li>App không mở router/NAT; muốn truy cập Internet dùng Tailscale hoặc reverse proxy có xác thực.</li>
+    <li>Chỉ quản lý rule prefix <code>PortBridge - </code>; kiểm tra rule mồ côi trước khi xóa.</li>
+  </ul>
+
+  <h2 id="trouble">7. Xử lý lỗi</h2>
+  <table>
+    <tr><th>Hiện tượng</th><th>Xử lý</th></tr>
+    <tr><td>Forward “Cần Admin”</td><td>Chạy lại app với UAC; kiểm tra pill Admin.</td></tr>
+    <tr><td>“Chờ WSL”</td><td>Bật distro, bấm Đồng bộ; bật Tự khởi động WSL nếu muốn.</td></tr>
+    <tr><td>LAN không vào được</td><td>Kiểm tra firewall profile; service WSL bind <code>0.0.0.0</code>; thử nút Kiểm tra.</td></tr>
+    <tr><td>Cổng UDP báo đang dùng</td><td>Đổi cổng lắng nghe; UDP relay chỉ chạy khi app mở.</td></tr>
+    <tr><td>netsh lỗi IP Helper</td><td><code>Set-Service iphlpsvc -StartupType Automatic; Start-Service iphlpsvc</code>.</td></tr>
+    <tr><td>UI quá to/nhỏ</td><td>Dùng <strong>Fit</strong> hoặc −/+ ở góc phải trên.</td></tr>
+    <tr><td>SmartScreen chặn EXE</td><td>More info → Run anyway (EXE chưa ký số).</td></tr>
+    <tr><td>MCP không thấy tool</td><td>Khởi động lại OpenCode; kiểm tra command <code>PortBridge.exe --mcp</code>.</td></tr>
+  </table>
+
+  <h2 id="files">8. File &amp; dữ liệu</h2>
+  <table>
+    <tr><th>Mục</th><th>Đường dẫn</th></tr>
+    <tr><td>EXE</td><td><code>PortBridge.exe</code> (cùng thư mục giải nén)</td></tr>
+    <tr><td>Bản đã cài</td><td><code>%LOCALAPPDATA%\PortBridge\PortBridge.exe</code></td></tr>
+    <tr><td>Config/token/log</td><td><code>%LOCALAPPDATA%\PortBridge\</code></td></tr>
+    <tr><td>UI</td><td><code>http://127.0.0.1:17654/</code></td></tr>
+    <tr><td>Tài liệu</td><td><code>README.md</code>, <code>docs\EXE.md</code>, <code>docs\MCP-TOOLS.md</code>, <code>docs\ROS2-WSL-PI.md</code></td></tr>
+  </table>
+  <p>Gỡ cài: <code>PortBridge.exe --uninstall</code> (giữ dữ liệu) hoặc thêm <code>--purge</code>. Nếu từng thêm MCP, xóa key <code>mcp.servers.portbridge</code> trong <code>opencode.json</code>.</p>
+
+  <div class="footer">
+    PortBridge 1.0.0 · Tài liệu đi kèm bản EXE · Cập nhật 2026-12-06. Xem thêm <code>README.md</code> và <code>docs\</code>.
+  </div>
+</div>
+</body>
+</html>
