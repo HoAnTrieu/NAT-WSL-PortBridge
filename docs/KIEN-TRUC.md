@@ -307,7 +307,7 @@ src/main.cjs
   ```
   bun build --compile src/main.cjs --outfile PortBridge.exe \
     --target=bun-windows-x64 --windows-hide-console \
-    --windows-icon=src/ui/icon.ico --windows-version=1.0.0.0 ...
+    --windows-icon=src/ui/icon.ico --windows-version=1.0.1.0 ...
   ```
   Build ra file tạm rồi rename để tránh lỗi metadata/lock của antivirus.
 - EXE ~82 MB, gồm Bun runtime. Không cần Node/Bun/`src/` khi chạy.

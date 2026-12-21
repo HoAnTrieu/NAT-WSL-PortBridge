@@ -307,7 +307,7 @@ src/main.cjs
   ```
   bun build --compile src/main.cjs --outfile PortBridge.exe \
     --target=bun-windows-x64 --windows-hide-console \
-    --windows-icon=src/ui/icon.ico --windows-version=1.0.0.0 ...
+    --windows-icon=src/ui/icon.ico --windows-version=1.0.1.0 ...
   ```
   It builds to a temp file then renames to avoid metadata/antivirus lock errors.
 - The EXE is ~82 MB, including the Bun runtime. No Node/Bun/`src/` is needed at runtime.

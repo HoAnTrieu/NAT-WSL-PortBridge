@@ -185,7 +185,8 @@
     '{m} phút trước': '{m} min ago',
     '{h} giờ trước': '{h} h ago',
     '{n} ngày trước': '{n} d ago',
-    'Đang kết nối': 'Connected',
+    'Đang kết nối': 'Connecting',
+    'Đã kết nối': 'Connected',
     'Mất kết nối': 'Disconnected',
     'Đang kết nối lại...': 'Reconnecting...',
     'Đang chờ Admin...': 'Waiting for Admin...',
@@ -262,6 +263,13 @@
     'Thủ công': 'Manual',
     'Đã áp dụng': 'Applied',
     'Thiếu': 'Missing',
+    'đã tắt trong cấu hình': 'disabled in config',
+    'địa chỉ hiện tại': 'current address',
+    'Firewall inbound không cần khi chỉ lắng nghe trên máy này (127.0.0.1).': 'Inbound firewall is not needed when listening only on this machine (127.0.0.1).',
+    'Bỏ lưu thiết bị?': 'Remove saved device?',
+    'Thiết bị {ip} sẽ bị xóa khỏi danh sách đã lưu.': '{ip} will be removed from saved devices.',
+    'Không có cổng đang mở': 'No open ports',
+    'Không thấy tiến trình nào đang lắng nghe TCP trên Windows.': 'No process is listening for TCP on Windows.',
     'sẽ được tạo ở lần đồng bộ tới': 'will be created on the next sync',
     'Bật/tắt rule': 'Toggle rule',
     'Cổng': 'Port',
@@ -316,7 +324,7 @@
     'Rule WSL → Windows nên đặt RemoteAddress = subnet WSL (ví dụ {cidr}).': 'The WSL → Windows rule should set RemoteAddress to the WSL subnet (for example {cidr}).',
     'Không cần mở portproxy cho chiều WSL → Windows; chỉ cần firewall.': 'No portproxy is needed for WSL → Windows; only a firewall rule.',
     'Bind dịch vụ Windows vào 0.0.0.0 hoặc IP WSL adapter nếu cần WSL gọi tới.': 'Bind the Windows service to 0.0.0.0 or the WSL adapter IP if WSL needs to call it.',
-    'Kiểm tra bằng curl http://{host}:<port> từ WSL.': 'Test with curl http://{host}:&lt;port&gt; from WSL.',
+    'Kiểm tra bằng curl http://{host}:&lt;port&gt; từ WSL.': 'Test with curl http://{host}:&lt;port&gt; from WSL.',
     'Không có cổng phù hợp': 'No matching ports',
     'Thử từ khóa khác.': 'Try another keyword.',
     'Tiến trình': 'Process',
@@ -819,7 +827,7 @@
     const themeLabel = byId('theme-label');
     if (themeLabel) themeLabel.textContent = document.documentElement.dataset.theme === 'dark' ? t('Tối') : t('Sáng');
     const liveLabel = byId('live-text');
-    if (liveLabel) liveLabel.textContent = t(UI.liveText || (UI.live ? 'Đang kết nối' : 'Mất kết nối'));
+    if (liveLabel) liveLabel.textContent = t(UI.liveText || (UI.live ? 'Đã kết nối' : 'Mất kết nối'));
     translateDomText();
     $$('[data-i18n]').forEach((el) => applyTextI18n(el, el.getAttribute('data-i18n')));
     $$('[data-i18n-html]').forEach((el) => {
@@ -849,7 +857,7 @@
     ports: ['Kết nối', 'Chuyển tiếp cổng'],
     firewall: ['Bảo mật', 'Tường lửa'],
     discovery: ['Mạng', 'Khám phá'],
-    integrations: ['Công thức', 'Tích hợp'],
+    integrations: ['Công thức', 'Công thức'],
     logs: ['Chẩn đoán', 'Nhật ký'],
     info: ['Trợ giúp', 'Thông tin'],
     settings: ['Hệ thống', 'Cài đặt & MCP'],
@@ -862,7 +870,7 @@
     { id: 'jupyter', name: 'Jupyter 8888', icon: 'activity', desc: '8888 → 8888', protocol: 'tcp', listenPort: 8888, targetPort: 8888, targetType: 'wsl' },
     { id: 'postgres', name: 'PostgreSQL 5432', icon: 'server', desc: '5432 → 5432', protocol: 'tcp', listenPort: 5432, targetPort: 5432, targetType: 'wsl' },
     { id: 'vnc', name: 'VNC 5900', icon: 'cpu', desc: '5900 → 5900', protocol: 'tcp', listenPort: 5900, targetPort: 5900, targetType: 'wsl' },
-    { id: 'rosbridge', name: 'rosbridge 9090', icon: 'broadcast', desc: 'LAN → rosbridge', protocol: 'tcp', listenPort: 9090, targetPort: 9090, targetType: 'wsl' },
+    { id: 'rosbridge', name: 'rosbridge 9090', icon: 'broadcast', desc: 'LAN → rosbridge', protocol: 'tcp', listenPort: 9090, targetPort: 9090, targetType: 'static' },
     { id: 'mycobot', name: 'MyCobot socket 9000', icon: 'robot', desc: 'TCP tới Pi', protocol: 'tcp', listenPort: 9000, targetPort: 9000, targetType: 'static' },
   ];
 
@@ -945,6 +953,17 @@
     return `${[(net >>> 24) & 255, (net >>> 16) & 255, (net >>> 8) & 255, net & 255].join('.')}/${p}`;
   }
 
+  function scanCidrForInterface(iface) {
+    if (!iface || !iface.ip) return '';
+    const prefix = Number(iface.prefix);
+    const p = Number.isInteger(prefix) && prefix >= 0 && prefix <= 32 ? prefix : 24;
+    return networkCidr(iface.ip, p < 24 ? 24 : p);
+  }
+
+  function customFirewallLabel(rule) {
+    return `${rule.name} [${String(rule.protocol || 'tcp').toUpperCase()} ${rule.ports}]`;
+  }
+
   function wslAdapter() {
     if (!DATA) return null;
     return (DATA.interfaces || []).find((i) => /vEthernet.*WSL|WSL/i.test(i.name)) || null;
@@ -1021,7 +1040,7 @@
 
   function setLive(ok, text) {
     UI.live = ok;
-    UI.liveText = text || (ok ? 'Đang kết nối' : 'Mất kết nối');
+    UI.liveText = text || (ok ? 'Đã kết nối' : 'Mất kết nối');
     const pill = byId('live-pill');
     const label = byId('live-text');
     if (!pill || !label) return;
@@ -1182,7 +1201,7 @@
     const active = forwards.filter((f) => f.enabled && f.status && f.status.state === 'active').length;
     const running = (DATA.distros || []).filter((d) => d.running).length;
     const totalDistros = (DATA.distros || []).length;
-    const fwCount = DATA.firewall ? (DATA.firewall.managed || []).length : 0;
+    const fwCount = firewallData().total;
     const navPorts = byId('nav-count-ports');
     if (navPorts) navPorts.textContent = String(forwards.length);
     const navFw = byId('nav-count-fw');
@@ -1199,7 +1218,7 @@
     const fwValue = byId('stat-firewall');
     if (fwValue) fwValue.textContent = String(fwCount);
     const fwState = byId('stat-fw-state');
-    if (fwState) fwState.textContent = DATA.system.elevated ? t('{n} mong muốn', { n: (DATA.firewall.desired || []).length }) : t('Cần Admin');
+    if (fwState) fwState.textContent = DATA.system.elevated ? t('{n} mong muốn', { n: fwCount }) : t('Cần Admin');
     const piValue = byId('stat-pi');
     if (piValue) {
       if (DATA.pi) {
@@ -1310,7 +1329,7 @@
             <div class="distro-name">${ic('terminal')}<span>${esc(d.name)}</span>${d.default ? `<span class="tag accent">${t('mặc định')}</span>` : ''}</div>
             <span class="tag ${d.running ? 'ok' : ''}">${esc(d.running ? t('Đang chạy') : distroState(d.state))}</span>
           </div>
-          <div class="distro-meta"><span>v${esc(String(d.version))}</span><span>${d.running && DATA.wsl.ip ? esc(DATA.wsl.ip) : t('chưa có IP')}</span></div>
+          <div class="distro-meta"><span>v${esc(String(d.version))}</span><span>${d.running && DATA.wsl && DATA.wsl.ip ? esc(DATA.wsl.ip) : t('chưa có IP')}</span></div>
           <div class="distro-actions">
             ${d.running
               ? `<button class="btn btn-sm" data-action="scan-services" data-distro="${esc(d.name)}">${ic('radar')}${t('Quét dịch vụ')}</button><button class="btn btn-sm btn-ghost" data-action="stop-wsl" data-distro="${esc(d.name)}">${ic('stop')}${t('Tắt')}</button>`
@@ -1364,8 +1383,9 @@
       if (UI.filters.pf === 'tcp' && f.protocol !== 'tcp') return false;
       if (UI.filters.pf === 'udp' && f.protocol !== 'udp') return false;
       if (UI.filters.pf === 'issues') {
+        if (!f.enabled) return false;
         const st = f.status && f.status.state;
-        if (f.enabled && ['active', 'off'].includes(st)) return false;
+        if (['active', 'off'].includes(st)) return false;
       }
       if (!q) return true;
       const hay = `${f.name} ${f.listenPort} ${f.targetPort} ${f.distro} ${f.targetAddress} ${f.protocol} ${f.status ? f.status.state : ''}`.toLowerCase();
@@ -1415,28 +1435,60 @@
 
   // ---------------------------------------------------------------- firewall
   function firewallData() {
-    if (!DATA) return { rows: [], orphans: [] };
+    if (!DATA) return { rows: [], orphans: [], total: 0 };
     const desired = (DATA.firewall && DATA.firewall.desired) || [];
     const managed = (DATA.firewall && DATA.firewall.managed) || [];
+    const configured = (DATA.firewall && DATA.firewall.configured) || [];
     const byLabel = new Map(managed.map((r) => [r.label, r]));
     const desiredLabels = new Set(desired.map((d) => d.label));
+    const configuredById = new Map(configured.map((r) => [r.id, r]));
     const q = UI.filters.fwQuery.trim().toLowerCase();
     const rows = desired.map((d) => {
       const actual = byLabel.get(d.label);
-      return { desired: d, actual, status: actual ? (actual.enabled ? 'ok' : 'disabled') : 'missing' };
+      const source = d.source || {};
+      const cfgRule = source.type === 'custom' ? configuredById.get(source.id) : null;
+      const configEnabled = cfgRule ? cfgRule.enabled !== false : true;
+      let status = 'ok';
+      if (!configEnabled) status = 'disabled';
+      else if (!actual) status = 'missing';
+      else if (!actual.enabled) status = 'disabled';
+      return { desired: d, actual, status, configEnabled };
     });
+    for (const rule of configured) {
+      if (rule.enabled !== false) continue;
+      const label = customFirewallLabel(rule);
+      if (desiredLabels.has(label)) continue;
+      const desiredRow = {
+        label,
+        ports: rule.ports,
+        protocol: rule.protocol,
+        profiles: rule.profiles,
+        remoteAddress: rule.remoteAddress || '',
+        source: { type: 'custom', id: rule.id, name: rule.name },
+      };
+      rows.push({
+        desired: desiredRow,
+        actual: byLabel.get(label),
+        status: 'disabled',
+        configEnabled: false,
+      });
+    }
     const orphans = managed.filter((r) => !desiredLabels.has(r.label));
     const filterFn = (row) => {
       if (!q) return true;
       const text = `${row.desired ? row.desired.label : ''} ${row.actual ? row.actual.label : ''} ${row.desired ? row.desired.ports : ''} ${row.actual ? row.actual.ports : ''}`.toLowerCase();
       return text.includes(q);
     };
-    return { rows: rows.filter(filterFn), orphans: orphans.filter((r) => !q || `${r.label} ${r.ports}`.toLowerCase().includes(q)) };
+    return {
+      rows: rows.filter(filterFn),
+      orphans: orphans.filter((r) => !q || `${r.label} ${r.ports}`.toLowerCase().includes(q)),
+      total: rows.length,
+    };
   }
 
   function renderFirewall() {
     if (!DATA) return;
-    const { rows, orphans } = firewallData();
+    const { rows, orphans, total } = firewallData();
     const applied = rows.filter((r) => r.status === 'ok').length;
     const managed = (DATA.firewall && DATA.firewall.managed) || [];
     const summary = byId('fw-summary');
@@ -1449,28 +1501,31 @@
       </div>`;
     }
     const count = byId('fw-count');
-    if (count) count.textContent = String(rows.length);
+    if (count) count.textContent = String(total);
     const list = byId('fw-list');
     if (list) {
       if (!rows.length) {
-        list.innerHTML = `<div class="panel-body">${emptyState('shield', t('Chưa có rule nào'), t('Rule sẽ xuất hiện khi bạn bật firewall cho một forward hoặc thêm rule thủ công.'), '<button class="btn btn-sm" data-action="add-firewall">' + ic('plus') + t('Thêm rule') + '</button>')}</div>`;
+        list.innerHTML = `<div class="panel-body">${total
+          ? emptyState('search', t('Không có kết quả'), t('Thử đổi bộ lọc hoặc từ khóa tìm kiếm.'))
+          : emptyState('shield', t('Chưa có rule nào'), t('Rule sẽ xuất hiện khi bạn bật firewall cho một forward hoặc thêm rule thủ công.'), '<button class="btn btn-sm" data-action="add-firewall">' + ic('plus') + t('Thêm rule') + '</button>')}</div>`;
       } else {
-        list.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>${t('Rule')}</th><th>${t('Giao thức / cổng')}</th><th>${t('Profile')}</th><th>${t('Nguồn')}</th><th>${t('Trạng thái')}</th><th></th></tr></thead><tbody>${rows.map(({ desired, actual, status }) => {
+        list.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>${t('Rule')}</th><th>${t('Giao thức / cổng')}</th><th>${t('Profile')}</th><th>${t('Nguồn')}</th><th>${t('Trạng thái')}</th><th></th></tr></thead><tbody>${rows.map(({ desired, actual, status, configEnabled }) => {
           const source = desired.source || {};
           const isForward = source.type === 'forward';
           const sourceTag = isForward ? '<span class="tag accent">Forward</span>' : `<span class="tag">${t('Thủ công')}</span>`;
           const statusTag = status === 'ok' ? `<span class="status active"><span class="s-dot"></span>${t('Đã áp dụng')}</span>` : status === 'missing' ? `<span class="status waiting"><span class="s-dot"></span>${t('Thiếu')}</span>` : `<span class="status off"><span class="s-dot"></span>${t('Tắt')}</span>`;
           const profiles = (desired.profiles || []).join(', ');
           const remote = desired.remoteAddress ? `<div class="mono small muted">remote: ${esc(desired.remoteAddress)}</div>` : '';
+          const pendingNote = !actual && status === 'missing' ? `<div class="small faint">${t('sẽ được tạo ở lần đồng bộ tới')}</div>` : (!configEnabled ? `<div class="small faint">${t('đã tắt trong cấu hình')}</div>` : '');
           return `<tr>
-            <td><div class="strong">${esc(desired.label)}</div>${actual ? '' : `<div class="small faint">${t('sẽ được tạo ở lần đồng bộ tới')}</div>`}</td>
+            <td><div class="strong">${esc(desired.label)}</div>${pendingNote}</td>
             <td><span class="tag info">${esc(desired.protocol.toUpperCase())}</span> <span class="mono">${esc(desired.ports)}</span>${remote}</td>
             <td class="small muted">${esc(profiles || '—')}</td>
             <td>${sourceTag}<div class="small muted">${esc(source.name || '')}</div></td>
             <td>${statusTag}</td>
             <td class="right nowrap">
               ${isForward ? `<button class="btn btn-sm" data-action="edit-forward" data-id="${esc(source.id)}">${ic('edit')}${t('Sửa')}</button>` : `
-                <label class="switch" title="${t('Bật/tắt rule')}"><input type="checkbox" data-toggle-firewall="${esc(source.id)}" ${actual && actual.enabled ? 'checked' : ''}><span></span></label>
+                <label class="switch" title="${t('Bật/tắt rule')}"><input type="checkbox" data-toggle-firewall="${esc(source.id)}" ${configEnabled ? 'checked' : ''}><span></span></label>
                 <button class="btn btn-sm btn-ghost" data-action="edit-firewall" data-id="${esc(source.id)}" title="${t('Sửa')}">${ic('edit')}</button>
                 <button class="btn btn-sm btn-danger" data-action="delete-firewall" data-id="${esc(source.id)}">${ic('trash')}</button>`}
             </td>
@@ -1543,7 +1598,7 @@
       distroHost.innerHTML = distros.length
         ? distros.map((d) => `<div class="distro-card">
             <div class="distro-top"><div class="distro-name">${ic('terminal')}<span>${esc(d.name)}</span>${d.default ? `<span class="tag accent">${t('mặc định')}</span>` : ''}</div><span class="tag ${d.running ? 'ok' : ''}">${esc(d.running ? t('Đang chạy') : distroState(d.state))}</span></div>
-            <div class="distro-meta"><span>WSL v${esc(String(d.version))}</span><span>${d.running && DATA.wsl.ip ? esc(DATA.wsl.ip) : t('chưa có IP')}</span></div>
+            <div class="distro-meta"><span>WSL v${esc(String(d.version))}</span><span>${d.running && DATA.wsl && DATA.wsl.ip ? esc(DATA.wsl.ip) : t('chưa có IP')}</span></div>
             <div class="distro-actions">
               ${d.running
                 ? `<button class="btn btn-sm" data-action="scan-services" data-distro="${esc(d.name)}">${ic('radar')}${t('Quét dịch vụ')}</button><button class="btn btn-sm btn-ghost" data-action="stop-wsl" data-distro="${esc(d.name)}">${ic('stop')}${t('Tắt')}</button>`
@@ -1616,7 +1671,7 @@
     const iface = (DATA.interfaces || []).find((i) => i.ip === UI.lanIface) || defaultInterface();
     const scanNote = byId('lan-scan-note');
     if (scanNote) {
-      scanNote.textContent = iface ? t('Sẽ quét {cidr} trên {name}. Tối đa ~45 giây.', { cidr: iface.ip.replace(/\.\d+$/, '.0/24'), name: iface.name }) : t('Chưa có card mạng.');
+      scanNote.textContent = iface ? t('Sẽ quét {cidr} trên {name}. Tối đa ~45 giây.', { cidr: scanCidrForInterface(iface), name: iface.name }) : t('Chưa có card mạng.');
     }
     const progress = byId('lan-progress');
     if (progress) progress.hidden = !UI.scanning;
@@ -1679,7 +1734,7 @@
         <li>${t('Rule WSL → Windows nên đặt RemoteAddress = subnet WSL (ví dụ {cidr}).', { cidr: `<span class="mono">${esc(cidr)}</span>` })}</li>
         <li>${t('Không cần mở portproxy cho chiều WSL → Windows; chỉ cần firewall.')}</li>
         <li>${t('Bind dịch vụ Windows vào 0.0.0.0 hoặc IP WSL adapter nếu cần WSL gọi tới.')}</li>
-        <li>${t('Kiểm tra bằng curl http://{host}:<port> từ WSL.', { host: esc((UI.wslHost && UI.wslHost.gateway) || '172.x.x.1') })}</li>
+        <li>${t('Kiểm tra bằng curl http://{host}:&lt;port&gt; từ WSL.', { host: esc((UI.wslHost && UI.wslHost.gateway) || '172.x.x.1') })}</li>
       </ul>`;
     }
     renderWindowsListeners();
@@ -1699,7 +1754,10 @@
       return `${l.port} ${l.process} ${l.address}`.toLowerCase().includes(q);
     });
     if (!listeners.length) {
-      host.innerHTML = `<div class="panel-body">${emptyState('server', t('Không có cổng phù hợp'), t('Thử từ khóa khác.'))}</div>`;
+      const empty = q
+        ? emptyState('server', t('Không có cổng phù hợp'), t('Thử từ khóa khác.'))
+        : emptyState('server', t('Không có cổng đang mở'), t('Không thấy tiến trình nào đang lắng nghe TCP trên Windows.'));
+      host.innerHTML = `<div class="panel-body">${empty}</div>`;
       return;
     }
     host.innerHTML = `<div class="table-wrap"><table class="table"><thead><tr><th>${t('Cổng')}</th><th>${t('Địa chỉ')}</th><th>${t('Tiến trình')}</th><th>PID</th></tr></thead><tbody>${listeners.slice(0, 250).map((l) => `<tr>
@@ -1871,7 +1929,7 @@
     const taskTag = byId('task-status');
     if (taskTag) {
       taskTag.className = `tag ${UI.integration && UI.integration.task && UI.integration.task.installed ? 'ok' : ''}`;
-      taskTag.textContent = UI.integration ? (UI.integration.task.installed ? t('Đang bật') : t('Đang tắt')) : '...';
+      taskTag.textContent = UI.integration && UI.integration.task ? (UI.integration.task.installed ? t('Đang bật') : t('Đang tắt')) : '...';
     }
     const startup = byId('startup-panel');
     if (startup) {
@@ -2042,6 +2100,11 @@
     const isEdit = Boolean(existing);
     const title = isEdit ? t('Sửa chuyển tiếp') : t('Mở cổng mới');
     const sub = isEdit ? `${existing.protocol.toUpperCase()} ${existing.listenPort} → ${existing.targetPort}` : t('LAN → WSL hoặc tới một IP cố định');
+    const listenAddr = value.listenAddress || '0.0.0.0';
+    const extraListen = listenAddr !== '0.0.0.0' && listenAddr !== '127.0.0.1'
+      ? `<option value="${esc(listenAddr)}" selected>${esc(listenAddr)} — ${t('địa chỉ hiện tại')}</option>`
+      : '';
+    const loopback = listenAddr === '127.0.0.1';
     const body = `
       <div class="modal-head">
         <div><div class="modal-title">${esc(title)}</div><div class="modal-sub">${esc(sub)}</div></div>
@@ -2060,8 +2123,9 @@
           </div>
           <div class="form-field"><label>${t('Địa chỉ lắng nghe')}</label>
             <select class="select" id="f-listen-address">
-              <option value="0.0.0.0" ${value.listenAddress === '0.0.0.0' ? 'selected' : ''}>${t('0.0.0.0 — mọi card mạng (LAN)')}</option>
-              <option value="127.0.0.1" ${value.listenAddress === '127.0.0.1' ? 'selected' : ''}>${t('127.0.0.1 — chỉ máy này')}</option>
+              ${extraListen}
+              <option value="0.0.0.0" ${listenAddr === '0.0.0.0' ? 'selected' : ''}>${t('0.0.0.0 — mọi card mạng (LAN)')}</option>
+              <option value="127.0.0.1" ${listenAddr === '127.0.0.1' ? 'selected' : ''}>${t('127.0.0.1 — chỉ máy này')}</option>
             </select>
           </div>
           <div class="form-field"><label>${t('Cổng lắng nghe (Windows)')}</label><input class="input" id="f-listen-port" type="number" min="1" max="65535" value="${value.listenPort || ''}" placeholder="2222" required /></div>
@@ -2080,12 +2144,13 @@
           <div class="form-field full" id="f-static-hint" hidden><div class="callout">${ic('bulb')}<div>${t('Forward tĩnh vẫn cần firewall nếu muốn thiết bị khác truy cập. Đích không cần là WSL.')}</div></div></div>
           <div class="form-field full">
             <div class="row wrap" style="gap:18px">
-              <label class="check-line"><input type="checkbox" id="f-auto" ${value.autoSync ? 'checked' : ''}> ${t('Tự cập nhật IP WSL')}</label>
-              <label class="check-line"><input type="checkbox" id="f-firewall" ${value.firewall ? 'checked' : ''}> ${t('Tạo firewall rule inbound')}</label>
+              <label class="check-line" id="f-auto-line"><input type="checkbox" id="f-auto" ${value.autoSync ? 'checked' : ''}> ${t('Tự cập nhật IP WSL')}</label>
+              <label class="check-line" id="f-firewall-line"><input type="checkbox" id="f-firewall" ${!loopback && value.firewall ? 'checked' : ''}> ${t('Tạo firewall rule inbound')}</label>
               <label class="check-line"><input type="checkbox" id="f-enabled" ${value.enabled !== false ? 'checked' : ''}> ${t('Đang bật')}</label>
             </div>
           </div>
-          <div class="form-field full"><label>${t('Profile firewall')}</label><div class="inline-options">${profileChecks(value.profiles || s.defaultProfiles, 'fProfile')}</div></div>
+          <div class="form-field full" id="f-fw-profiles"><label>${t('Profile firewall')}</label><div class="inline-options">${profileChecks(value.profiles || s.defaultProfiles, 'fProfile')}</div></div>
+          <div class="form-field full" id="f-loopback-hint" hidden><div class="callout">${ic('lock')}<div>${t('Firewall inbound không cần khi chỉ lắng nghe trên máy này (127.0.0.1).')}</div></div></div>
           <div class="form-field full"><div class="callout warn">${ic('alert')}<div>${t('Chỉ mở cổng cần thiết. Với UDP, relay chỉ hoạt động khi PortBridge đang chạy; gói do phía client khởi tạo.')}</div></div></div>
         </form>
       </div>
@@ -2096,14 +2161,25 @@
       </div>`;
     showModal(body, 720);
     const form = byId('modal-form');
-    const syncTarget = () => {
+    const syncForwardFields = () => {
       const type = byId('f-target-type').value;
       byId('f-wsl-field').hidden = type !== 'wsl';
       byId('f-static-field').hidden = type !== 'static';
       byId('f-static-hint').hidden = type !== 'static';
+      const autoLine = byId('f-auto-line');
+      if (autoLine) autoLine.hidden = type !== 'wsl';
+      const isLoopback = byId('f-listen-address').value === '127.0.0.1';
+      const fwLine = byId('f-firewall-line');
+      const fwProfiles = byId('f-fw-profiles');
+      const loopHint = byId('f-loopback-hint');
+      if (fwLine) fwLine.hidden = isLoopback;
+      if (fwProfiles) fwProfiles.hidden = isLoopback;
+      if (loopHint) loopHint.hidden = !isLoopback;
+      if (isLoopback && byId('f-firewall')) byId('f-firewall').checked = false;
     };
-    syncTarget();
-    byId('f-target-type').addEventListener('change', syncTarget);
+    syncForwardFields();
+    byId('f-target-type').addEventListener('change', syncForwardFields);
+    byId('f-listen-address').addEventListener('change', syncForwardFields);
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const submit = $('[data-modal-submit]');
@@ -2113,18 +2189,19 @@
       const targetPort = Number(byId('f-target-port').value);
       const targetType = byId('f-target-type').value;
       const targetAddress = byId('f-target-address').value.trim();
-      const autoSync = byId('f-auto').checked;
+      const listenAddress = byId('f-listen-address').value;
+      const autoSync = targetType === 'wsl' ? byId('f-auto').checked : false;
       const payload = {
         name: byId('f-name').value.trim() || t('Cổng {port}', { port: listenPort || '' }),
         protocol,
-        listenAddress: byId('f-listen-address').value,
+        listenAddress,
         listenPort,
         targetType,
         distro: targetType === 'wsl' ? byId('f-distro').value : '',
         targetAddress: targetType === 'static' ? targetAddress : autoSync ? '' : DATA.wsl.ip || '',
         targetPort,
         autoSync,
-        firewall: byId('f-firewall').checked,
+        firewall: listenAddress === '127.0.0.1' ? false : byId('f-firewall').checked,
         profiles: $$('input[name="fProfile"]:checked').map((i) => i.value),
         enabled: byId('f-enabled').checked,
       };
@@ -2138,11 +2215,15 @@
         if (submit) submit.disabled = false;
         return;
       }
-      if (!payload.profiles.length) {
+      if (payload.firewall && !payload.profiles.length) {
         toast(t('Chọn ít nhất một profile firewall.'), 'warn');
         if (submit) submit.disabled = false;
         return;
       }
+      const restoreForm = () => {
+        if (isEdit) openForwardModal({ ...existing, ...payload, id: existing.id });
+        else openForwardModal(null, payload);
+      };
       const run = async (replaceExternal = false) => {
         try {
           if (replaceExternal) payload.replaceExternal = true;
@@ -2161,10 +2242,11 @@
               danger: true,
             });
             if (ok) await run(true);
+            else restoreForm();
             return;
           }
           toast(error.message, 'error', 6000);
-          if (submit) submit.disabled = false;
+          if (submit && UI.modalOpen) submit.disabled = false;
         }
       };
       await run(false);
@@ -2217,6 +2299,7 @@
           </div>
           <div class="form-field" id="fw-custom-remote" ${remotePreset === 'custom' ? '' : 'hidden'}><label>${t('Địa chỉ / CIDR')}</label><input class="input" id="fw-remote-address" value="${esc(value.remoteAddress || '')}" placeholder="172.23.112.0/20" /></div>
           <div class="form-field full" id="fw-wsl-hint" ${remotePreset === 'wsl' ? '' : 'hidden'}><div class="callout">${ic('bulb')}<div>${subnet ? t('Rule giới hạn ở subnet WSL hiện tại: {cidr}', { cidr: `<span class="mono">${esc(subnet)}</span>` }) : t('Rule giới hạn ở subnet WSL hiện tại. Chưa phát hiện adapter WSL — hãy khởi động WSL trước.')}</div></div></div>
+          <div class="form-field full"><label class="check-line"><input type="checkbox" id="fw-enabled" ${value.enabled !== false ? 'checked' : ''}> ${t('Đang bật')}</label></div>
           <div class="form-field full"><div class="callout warn">${ic('alert')}<div>${t('Rule này chỉ dành cho lưu lượng vào Windows. Không thay thế firewall trên Pi/thiết bị khác.')}</div></div></div>
         </form>
       </div>
@@ -2248,7 +2331,7 @@
         protocol: byId('fw-proto').value,
         profiles: $$('input[name="fwProfile"]:checked').map((i) => i.value),
         remoteAddress,
-        enabled: true,
+        enabled: byId('fw-enabled') ? byId('fw-enabled').checked : true,
       };
       if (!payload.ports) {
         toast(t('Cần nhập cổng.'), 'warn');
@@ -2634,7 +2717,20 @@
         openFirewallModal();
         break;
       case 'edit-firewall': {
-        const rule = (DATA.firewall.desired || []).find((r) => r.source && r.source.id === dataset.id);
+        const configured = ((DATA.firewall && DATA.firewall.configured) || []).find((r) => r.id === dataset.id);
+        if (configured) {
+          openFirewallModal({
+            id: configured.id,
+            name: configured.name,
+            ports: configured.ports,
+            protocol: configured.protocol,
+            profiles: configured.profiles,
+            remoteAddress: configured.remoteAddress,
+            enabled: configured.enabled !== false,
+          });
+          break;
+        }
+        const rule = ((DATA.firewall && DATA.firewall.desired) || []).find((r) => r.source && r.source.id === dataset.id);
         if (rule) {
           openFirewallModal({
             id: dataset.id,
@@ -2729,9 +2825,17 @@
           UI.prefilled = false;
         });
         break;
-      case 'delete-device':
+      case 'delete-device': {
+        const ok = await confirmDialog({
+          title: t('Bỏ lưu thiết bị?'),
+          message: t('Thiết bị {ip} sẽ bị xóa khỏi danh sách đã lưu.', { ip: `<b>${esc(dataset.ip)}</b>` }),
+          confirmText: t('Bỏ lưu'),
+          danger: true,
+        });
+        if (!ok) break;
         await mutate(`/api/devices/${encodeURIComponent(dataset.ip)}`, 'DELETE', undefined, t('Đã bỏ lưu thiết bị.'));
         break;
+      }
       case 'goto-lan':
         UI.discTab = 'lan';
         navigate('discovery');
@@ -2750,6 +2854,7 @@
       case 'refresh-wsl-host':
         UI.wslHost = null;
         UI.wslHostFor = '';
+        UI.hostAttemptAt = 0;
         ensureWslHost();
         break;
       case 'generate-ros2':
@@ -2979,14 +3084,25 @@
       if (hint) hint.hidden = target.value !== 'wsl';
       return;
     }
-    if (target.id === 'f-target-type') {
-      const type = target.value;
+    if (target.id === 'f-target-type' || target.id === 'f-listen-address') {
+      const typeEl = byId('f-target-type');
+      const type = typeEl ? typeEl.value : 'wsl';
       const wsl = byId('f-wsl-field');
       const staticField = byId('f-static-field');
       const hint = byId('f-static-hint');
+      const autoLine = byId('f-auto-line');
       if (wsl) wsl.hidden = type !== 'wsl';
       if (staticField) staticField.hidden = type !== 'static';
       if (hint) hint.hidden = type !== 'static';
+      if (autoLine) autoLine.hidden = type !== 'wsl';
+      const isLoopback = (byId('f-listen-address') || {}).value === '127.0.0.1';
+      const fwLine = byId('f-firewall-line');
+      const fwProfiles = byId('f-fw-profiles');
+      const loopHint = byId('f-loopback-hint');
+      if (fwLine) fwLine.hidden = isLoopback;
+      if (fwProfiles) fwProfiles.hidden = isLoopback;
+      if (loopHint) loopHint.hidden = !isLoopback;
+      if (isLoopback && byId('f-firewall')) byId('f-firewall').checked = false;
     }
   });
 
@@ -3055,7 +3171,7 @@
     const es = new EventSource(`/api/events?token=${encodeURIComponent(TOKEN)}`);
     UI.sse = es;
     es.addEventListener('state', (event) => {
-      setLive(true, 'Đang kết nối');
+      setLive(true, 'Đã kết nối');
       try {
         const data = JSON.parse(event.data);
         applyState(data);
@@ -3063,7 +3179,7 @@
         /* ignore */
       }
     });
-    es.onopen = () => setLive(true, 'Đang kết nối');
+    es.onopen = () => setLive(true, 'Đã kết nối');
     es.onerror = () => setLive(false, 'Đang kết nối lại...');
   }
 

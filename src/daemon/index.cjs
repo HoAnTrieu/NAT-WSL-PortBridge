@@ -70,7 +70,8 @@ function hostAllowed(hostHeader) {
     value === `localhost:${PORT}` ||
     value === `[::1]:${PORT}` ||
     value === `127.0.0.1` ||
-    value === `localhost`
+    value === `localhost` ||
+    value === `[::1]`
   );
 }
 
@@ -238,6 +239,9 @@ function handleSse(req, res) {
   if (!authorized(req, TOKEN)) {
     return json(res, 401, { error: { code: 'unauthorized', message: 'Thiếu token SSE.' } });
   }
+  if (sseClients.size >= 64) {
+    return json(res, 429, { error: { code: 'too-many-sse', message: 'Quá nhiều kết nối SSE.' } });
+  }
   res.writeHead(200, {
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-store',
@@ -245,9 +249,6 @@ function handleSse(req, res) {
     'X-Accel-Buffering': 'no',
     ...securityHeaders(),
   });
-  if (sseClients.size >= 64) {
-    return json(res, 429, { error: { code: 'too-many-sse', message: 'Quá nhiều kết nối SSE.' } });
-  }
   res.write('retry: 2000\n\n');
   try {
     res.write(`event: state\ndata: ${JSON.stringify(sync.snapshot())}\n\n`);

@@ -1,7 +1,7 @@
 'use strict';
 
 const { psJson, powershell } = require('./win.cjs');
-const { psQuote, normalizeProfiles, normalizeProtocol, isPortSpec, isAddressSpec, safeName } = require('./util.cjs');
+const { psEscape, normalizeProfiles, normalizeProtocol, isPortSpec, isAddressSpec, safeName } = require('./util.cjs');
 
 const PREFIX = 'PortBridge - ';
 const GROUP = 'PortBridge';
@@ -130,11 +130,11 @@ async function add(rule) {
 
   const script = `
 $ErrorActionPreference='Stop'
-$name='${psQuote(name)}'
+$name='${psEscape(name)}'
 if (Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue) {
   Remove-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue
 }
-New-NetFirewallRule -DisplayName $name -Group '${psQuote(GROUP)}' -Description '${psQuote(DESCRIPTION)}' -Direction Inbound -Action Allow -Protocol ${desired.protocol.toUpperCase()} -LocalPort '${psQuote(desired.ports)}' -Profile '${psQuote(desired.profiles.join(','))}'${desired.remoteAddress ? ` -RemoteAddress '${psQuote(desired.remoteAddress)}'` : ''} | Out-Null
+New-NetFirewallRule -DisplayName $name -Group '${psEscape(GROUP)}' -Description '${psEscape(DESCRIPTION)}' -Direction Inbound -Action Allow -Protocol ${desired.protocol.toUpperCase()} -LocalPort '${psEscape(desired.ports)}' -Profile '${psEscape(desired.profiles.join(','))}'${desired.remoteAddress ? ` -RemoteAddress '${psEscape(desired.remoteAddress)}'` : ''} | Out-Null
 Write-Output 'OK'
 `;
   const result = await powershell(script, { timeout: 25000 });
@@ -152,7 +152,7 @@ async function removeByLabel(label) {
   }
   const script = `
 $ErrorActionPreference='SilentlyContinue'
-Remove-NetFirewallRule -DisplayName '${psQuote(name)}' -ErrorAction SilentlyContinue
+Remove-NetFirewallRule -DisplayName '${psEscape(name)}' -ErrorAction SilentlyContinue
 Write-Output 'OK'
 `;
   await powershell(script, { timeout: 20000 });

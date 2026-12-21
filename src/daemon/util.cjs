@@ -54,8 +54,12 @@ function hostsInCidr(ip, prefix, limit = 256) {
   return hosts;
 }
 
-function psQuote(value) {
+function psEscape(value) {
   return String(value == null ? '' : value).replace(/'/g, "''");
+}
+
+function psQuote(value) {
+  return `'${psEscape(value)}'`;
 }
 
 function normalizeProtocol(value) {
@@ -183,6 +187,7 @@ module.exports = {
   isAddressSpec,
   networkCidr,
   hostsInCidr,
+  psEscape,
   psQuote,
   normalizeProtocol,
   normalizeProfiles,

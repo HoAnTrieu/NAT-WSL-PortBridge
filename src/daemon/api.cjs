@@ -24,7 +24,7 @@ const {
   normalizeProfiles,
   safeName,
   nowIso,
-  psQuote,
+  psEscape,
   isPortSpec,
   networkCidr,
 } = require('./util.cjs');
@@ -764,11 +764,12 @@ async function handleApi(req, res, ctx) {
     let command;
     if (paths.IS_COMPILED) {
       command =
-        `Start-Sleep -Milliseconds 1400; Start-Process -FilePath ${psQuote(process.execPath)} ` +
+        `Start-Sleep -Milliseconds 1400; Start-Process -Verb RunAs -FilePath '${psEscape(process.execPath)}' ` +
         `-ArgumentList '--no-browser'`;
     } else {
       const script = path.join(paths.projectRoot(), 'scripts', 'start.ps1');
-      command = `Start-Sleep -Milliseconds 1400; & '${psQuote(script)}'`;
+      command = `Start-Sleep -Milliseconds 1400; Start-Process -Verb RunAs -FilePath 'powershell.exe' ` +
+        `-ArgumentList '-NoProfile -ExecutionPolicy Bypass -File ''${psEscape(script)}'''`;
     }
     spawnDetached('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command]);
     ctx.logger.warn('Đang khởi động lại với quyền Administrator (Windows sẽ hỏi UAC)...');

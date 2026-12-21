@@ -187,7 +187,7 @@ The script:
 
 1. `scripts/embed-ui.cjs` → generates `src/daemon/embedded-ui.cjs` (embedded UI).
 2. `bun build --compile src/main.cjs --outfile PortBridge.exe`.
-3. Embeds `icon.ico`, metadata (`FileVersion 1.0.0.0`) and enables `--windows-hide-console`.
+3. Embeds `icon.ico`, metadata (`FileVersion 1.0.1.0`) and enables `--windows-hide-console`.
 
 After changing `src/ui/*`, you **must rebuild** the EXE; for dev use `node tests\run-dry.cjs` to view the UI directly.
 

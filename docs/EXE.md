@@ -187,7 +187,7 @@ Script:
 
 1. `scripts/embed-ui.cjs` → sinh `src/daemon/embedded-ui.cjs` (UI nhúng).
 2. `bun build --compile src/main.cjs --outfile PortBridge.exe`.
-3. Nhúng `icon.ico`, metadata (`FileVersion 1.0.0.0`), bật `--windows-hide-console`.
+3. Nhúng `icon.ico`, metadata (`FileVersion 1.0.1.0`), bật `--windows-hide-console`.
 
 Sau khi sửa `src/ui/*`, **phải build lại** EXE; bản dev dùng `node tests\run-dry.cjs` để xem UI trực tiếp.
 

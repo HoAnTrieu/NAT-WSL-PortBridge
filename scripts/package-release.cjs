@@ -10,7 +10,7 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const STAGE = path.join(ROOT, 'dist', 'PortBridge-Windows');
-const ZIP = path.join(ROOT, 'dist', 'PortBridge-Windows-1.0.0.zip');
+const ZIP = path.join(ROOT, 'dist', 'PortBridge-Windows-1.0.1.zip');
 const EXE_SOURCE = fs.existsSync(path.join(ROOT, 'PortBridge-bilingual.exe'))
   ? 'PortBridge-bilingual.exe'
   : 'PortBridge.exe';

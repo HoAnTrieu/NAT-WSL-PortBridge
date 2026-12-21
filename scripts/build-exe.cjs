@@ -49,7 +49,7 @@ function main() {
     `--windows-icon=${ICON}`,
     '--windows-title=PortBridge',
     '--windows-publisher=PortBridge',
-    '--windows-version=1.0.0.0',
+    '--windows-version=1.0.1.0',
     '--windows-description=PortBridge - Windows WSL LAN port forwarding and firewall',
     '--windows-copyright=MIT',
   ];

@@ -1,6 +1,6 @@
 {
   "name": "portbridge",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "PortBridge - quản lý port forward, firewall và kết nối Windows ↔ WSL ↔ LAN (kèm MCP server cho agent).",
   "license": "MIT",

@@ -489,6 +489,7 @@ class SyncManager {
       firewall: {
         managed: firewallRules,
         desired: this.firewallDesired,
+        configured: (this.cfg.firewall || []).map((rule) => ({ ...rule })),
         error: this.firewallError,
       },
       relays: this.relays,
